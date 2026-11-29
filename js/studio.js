@@ -1,6 +1,8 @@
 // =========================================================
-// MESIN STUDIO DESAIN 4 SISI, MULTI-ZOOM & REAL-PHOTO BLENDING
+// MESIN STUDIO DESAIN 4 SISI, CLIP ART VEKTOR/PNG & MULTI-ZOOM
 // =========================================================
+let clipartSearchDebounceTimer = null;
+
 function preloadLocalRealMockupPhotos() {
   ["short", "long"].forEach(sleeveType => {
     SIDE_ORDER.forEach(side => {
@@ -14,7 +16,6 @@ function preloadLocalRealMockupPhotos() {
         renderTshirtCanvas(true);
       };
       img.onerror = () => {
-        // Fallback jika file PNG diletakkan di root folder sejajar index.html
         const fallbackUrl = assetUrl.replace("./assets/", "./");
         if (fallbackUrl === assetUrl) return;
         const fallbackImg = new Image();
@@ -50,7 +51,7 @@ function snapshotStudioHistory() {
     y: s.y,
     scale: s.scale,
     text: s.text,
-    clipart: s.clipart
+    clipart: s.clipart ? { ...s.clipart } : null
   });
   if (state.studio.history.length > 25) state.studio.history.shift();
 }
@@ -228,7 +229,7 @@ function openStudioDrawer(tabName) {
   const titles = {
     produk: "Pilih Model Kaos, Warna & Foto Real",
     teks: "Tambahkan / Edit Teks Sablon",
-    clipart: "Tambahkan Clip Art DTF",
+    clipart: "Clip Art PNG/SVG & Ribuan Ikon Vektor",
     layer: "Kelola Layer & Ukuran Cetak"
   };
   document.getElementById("studioDrawerTitle").textContent = titles[tabName] || "Alat Desain";
@@ -296,26 +297,231 @@ function renderStudioPresetButtons() {
   }
 }
 
-function renderClipartGrid() {
-  const grid = document.getElementById("studioClipartGrid");
-  grid.innerHTML = CLIPART_ITEMS.map(item => `
-    <button type="button" onclick="selectStudioClipart('${item.id}')"
-      class="flex flex-col items-center justify-center p-2.5 rounded-xl border border-slate-200 hover:border-brand-600 hover:bg-brand-50/50 transition">
-      <span class="text-2xl leading-none mb-1" style="color:${item.color};">${item.emoji}</span>
-      <span class="text-[10px] font-bold text-slate-700">${item.label}</span>
-    </button>
-  `).join("");
+// =========================================================
+// CLIP ART PNG/SVG LOKAL + PENCARIAN RIBUAN IKON VEKTOR GRATIS
+// =========================================================
+function buildResolvedClipartSrc(item, overrideColor = null) {
+  if (!item || !item.src) return "";
+  const chosenColor = overrideColor !== null ? overrideColor : state.studio.clipartColor;
+
+  if (item.src.startsWith("https://api.iconify.design/")) {
+    const baseUrl = item.src.split("?")[0];
+    const effectiveColor = chosenColor || item.defaultColor || "";
+    const colorParam = effectiveColor ? `&color=${encodeURIComponent(effectiveColor)}` : "";
+    return `${baseUrl}?width=256&height=256${colorParam}`;
+  }
+  return item.src;
 }
 
-function selectStudioClipart(clipId) {
-  const item = CLIPART_ITEMS.find(c => c.id === clipId);
+function renderClipartCategoryPills() {
+  const container = document.getElementById("clipartCategoryPills");
+  if (!container) return;
+
+  container.innerHTML = CLIPART_CATEGORIES.map(cat => {
+    const isActive = state.studio.clipartCategory === cat.id;
+    return `
+      <button type="button" onclick="selectClipartCategory('${cat.id}')"
+        class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold whitespace-nowrap transition ${
+          isActive
+            ? "bg-slate-900 text-white"
+            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+        }">
+        ${cat.label}
+      </button>
+    `;
+  }).join("");
+}
+
+function setClipartColor(hexColor) {
+  state.studio.clipartColor = hexColor;
+
+  document.querySelectorAll(".clip-color-btn").forEach(btn => {
+    const btnColor = btn.getAttribute("data-clip-color");
+    const isMatch = btnColor === hexColor;
+    if (btnColor === "") {
+      btn.className = isMatch
+        ? "clip-color-btn px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-brand-600 text-white border border-brand-600 transition"
+        : "clip-color-btn px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200 transition";
+    } else {
+      btn.classList.toggle("ring-2", isMatch);
+      btn.classList.toggle("ring-offset-1", isMatch);
+      btn.classList.toggle("ring-brand-600", isMatch);
+    }
+  });
+
+  const activeSideObj = state.studio[state.studio.activeSide];
+  if (activeSideObj.clipart && activeSideObj.clipart.src) {
+    const updatedSrc = buildResolvedClipartSrc(activeSideObj.clipart, hexColor);
+    if (updatedSrc !== activeSideObj.clipart.resolvedSrc) {
+      loadClipartImageOntoSide(state.studio.activeSide, {
+        ...activeSideObj.clipart,
+        resolvedSrc: updatedSrc
+      });
+    }
+  }
+
+  renderClipartGrid();
+}
+
+function selectClipartCategory(catId) {
+  state.studio.clipartCategory = catId;
+  renderClipartCategoryPills();
+
+  const cat = CLIPART_CATEGORIES.find(c => c.id === catId);
+  const searchInput = document.getElementById("clipartSearchInput");
+  const clearBtn = document.getElementById("clearClipartSearchBtn");
+
+  if (!cat || cat.id === "preset") {
+    if (searchInput) searchInput.value = "";
+    if (clearBtn) clearBtn.classList.add("hidden");
+    state.studio.clipartResults = [...CLIPART_ITEMS];
+    const statusEl = document.getElementById("clipartSearchStatus");
+    if (statusEl) statusEl.textContent = `Menampilkan ${CLIPART_ITEMS.length} stok pilihan PNG/SVG bawaan`;
+    renderClipartGrid();
+    return;
+  }
+
+  if (searchInput) searchInput.value = cat.query;
+  if (clearBtn) clearBtn.classList.remove("hidden");
+  searchVectorClipart(cat.query);
+}
+
+function triggerClipartSearch() {
+  const input = document.getElementById("clipartSearchInput");
+  const q = input ? input.value.trim() : "";
+  if (!q) {
+    resetClipartSearch();
+    return;
+  }
+  state.studio.clipartCategory = "search";
+  renderClipartCategoryPills();
+  searchVectorClipart(q);
+}
+
+function resetClipartSearch() {
+  const input = document.getElementById("clipartSearchInput");
+  const clearBtn = document.getElementById("clearClipartSearchBtn");
+  if (input) input.value = "";
+  if (clearBtn) clearBtn.classList.add("hidden");
+  selectClipartCategory("preset");
+}
+
+async function searchVectorClipart(query) {
+  const grid = document.getElementById("studioClipartGrid");
+  const statusEl = document.getElementById("clipartSearchStatus");
+  if (!grid) return;
+
+  if (statusEl) statusEl.textContent = `Mencari ikon vektor "${query}"...`;
+  grid.innerHTML = `
+    <div class="col-span-4 py-6 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
+      <div class="w-5 h-5 border-2 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
+      <span>Memuat ribuan ikon vektor gratis...</span>
+    </div>
+  `;
+
+  try {
+    const url = `https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=36`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Gagal mengambil data ikon");
+    const data = await res.json();
+    const icons = Array.isArray(data.icons) ? data.icons : [];
+
+    if (icons.length === 0) {
+      state.studio.clipartResults = [];
+      if (statusEl) statusEl.textContent = `Tidak ditemukan ikon untuk "${query}". Coba kata kunci bahasa Inggris (misal: eagle, tiger, ball).`;
+      grid.innerHTML = `<p class="col-span-4 text-center text-xs text-slate-400 py-5">Tidak ada hasil untuk "${query}".</p>`;
+      return;
+    }
+
+    state.studio.clipartResults = icons.map(iconFullName => {
+      const [prefix, iconName] = iconFullName.split(":");
+      const readableLabel = (iconName || iconFullName).replace(/[-_]+/g, " ");
+      return {
+        id: `iconify-${iconFullName}`,
+        label: readableLabel,
+        tintable: true,
+        defaultColor: "#111827",
+        src: `https://api.iconify.design/${prefix}/${iconName}.svg?width=256&height=256`
+      };
+    });
+
+    if (statusEl) {
+      statusEl.textContent = `Ditemukan ${state.studio.clipartResults.length} ikon vektor untuk "${query}"`;
+    }
+    renderClipartGrid();
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "Offline / gagal terhubung ke pencarian online. Menampilkan stok bawaan.";
+    state.studio.clipartResults = [...CLIPART_ITEMS];
+    renderClipartGrid();
+  }
+}
+
+function renderClipartGrid() {
+  const grid = document.getElementById("studioClipartGrid");
+  if (!grid) return;
+
+  if (!state.studio.clipartResults || state.studio.clipartResults.length === 0) {
+    state.studio.clipartResults = [...CLIPART_ITEMS];
+  }
+
+  const isDarkPreviewBg = state.studio.clipartColor === "#FFFFFF";
+
+  grid.innerHTML = state.studio.clipartResults.map((item, idx) => {
+    const resolvedSrc = buildResolvedClipartSrc(item);
+    return `
+      <button type="button" onclick="selectStudioClipart(${idx})" title="${item.label}"
+        class="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200 hover:border-brand-600 ${
+          isDarkPreviewBg ? "bg-slate-800 hover:bg-slate-700" : "bg-white hover:bg-brand-50/50"
+        } transition">
+        ${
+          resolvedSrc
+            ? `<img src="${resolvedSrc}" alt="${item.label}" loading="lazy" class="w-8 h-8 object-contain mb-1 pointer-events-none" />`
+            : `<span class="text-2xl leading-none mb-1" style="color:${item.color || "#111827"};">${item.emoji || "★"}</span>`
+        }
+        <span class="text-[9px] font-bold ${isDarkPreviewBg ? "text-slate-100" : "text-slate-700"} truncate w-full text-center capitalize">${item.label}</span>
+      </button>
+    `;
+  }).join("");
+}
+
+function loadClipartImageOntoSide(side, clipartObj) {
+  if (!clipartObj.resolvedSrc) {
+    state.studio[side].clipart = clipartObj;
+    updateStudioStatusUI();
+    refreshLayerDrawerList();
+    renderTshirtCanvas(true);
+    return;
+  }
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    clipartObj.img = img;
+    state.studio[side].clipart = clipartObj;
+    updateStudioStatusUI();
+    refreshLayerDrawerList();
+    renderTshirtCanvas(true);
+  };
+  img.onerror = () => {
+    alert("Gagal memuat gambar clip art tersebut. Silakan pilih ikon lain.");
+  };
+  img.src = clipartObj.resolvedSrc;
+}
+
+function selectStudioClipart(resultIndex) {
+  const item = state.studio.clipartResults[resultIndex];
   if (!item) return;
+
   snapshotStudioHistory();
-  const sideObj = state.studio[state.studio.activeSide];
-  sideObj.clipart = item;
-  updateStudioStatusUI();
-  refreshLayerDrawerList();
-  renderTshirtCanvas(true);
+  const activeSide = state.studio.activeSide;
+  const resolvedSrc = buildResolvedClipartSrc(item);
+  const clipartPayload = {
+    ...item,
+    resolvedSrc,
+    img: null
+  };
+
+  loadClipartImageOntoSide(activeSide, clipartPayload);
 }
 
 function triggerStudioImageUpload() {
@@ -426,7 +632,7 @@ function refreshLayerDrawerList() {
 
   listEl.innerHTML = layers.map(l => `
     <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs">
-      <span class="font-bold text-slate-800 truncate">${l.label}</span>
+      <span class="font-bold text-slate-800 truncate capitalize">${l.label}</span>
       <button type="button" onclick="removeSingleLayer('${l.type}')" class="text-red-600 font-bold hover:underline shrink-0">Hapus</button>
     </div>
   `).join("");
@@ -497,6 +703,34 @@ function setupStudioCanvasEvents() {
   const textFont = document.getElementById("studioTextFont");
   const textColor = document.getElementById("studioTextColor");
   const scaleSlider = document.getElementById("studioScaleSlider");
+  const clipSearchInput = document.getElementById("clipartSearchInput");
+
+  if (clipSearchInput) {
+    clipSearchInput.addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      const clearBtn = document.getElementById("clearClipartSearchBtn");
+      if (clearBtn) clearBtn.classList.toggle("hidden", !val);
+
+      clearTimeout(clipartSearchDebounceTimer);
+      if (!val) {
+        selectClipartCategory("preset");
+        return;
+      }
+      clipartSearchDebounceTimer = setTimeout(() => {
+        state.studio.clipartCategory = "search";
+        renderClipartCategoryPills();
+        searchVectorClipart(val);
+      }, 450);
+    });
+
+    clipSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(clipartSearchDebounceTimer);
+        triggerClipartSearch();
+      }
+    });
+  }
 
   realMockupInput.addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
@@ -818,13 +1052,27 @@ function drawUserArtworkOnSide(ctx, side, sideObj) {
   }
 
   if (sideObj.clipart) {
-    const clipSize = Math.max(36, Math.round(targetW * 0.56));
-    ctx.font = `700 ${clipSize}px sans-serif`;
-    ctx.fillStyle = sideObj.clipart.color;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
     const clipOffsetY = sideObj.img ? -(targetW * 0.48) : 0;
-    ctx.fillText(sideObj.clipart.emoji, sideObj.x, sideObj.y + clipOffsetY);
+    if (sideObj.clipart.img) {
+      const cImg = sideObj.clipart.img;
+      const aspect = (cImg.naturalHeight || 1) / (cImg.naturalWidth || 1);
+      const drawW = sideObj.img ? targetW * 0.52 : targetW * 0.85;
+      const drawH = drawW * aspect;
+      ctx.drawImage(
+        cImg,
+        sideObj.x - drawW / 2,
+        sideObj.y + clipOffsetY - drawH / 2,
+        drawW,
+        drawH
+      );
+    } else if (sideObj.clipart.emoji) {
+      const clipSize = Math.max(36, Math.round(targetW * 0.56));
+      ctx.font = `700 ${clipSize}px sans-serif`;
+      ctx.fillStyle = sideObj.clipart.color || "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(sideObj.clipart.emoji, sideObj.x, sideObj.y + clipOffsetY);
+    }
   }
 
   if (sideObj.text && sideObj.text.trim()) {
@@ -833,7 +1081,7 @@ function drawUserArtworkOnSide(ctx, side, sideObj) {
     ctx.fillStyle = sideObj.textColor;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const textOffsetY = sideObj.img ? (targetW * 0.56) : (sideObj.clipart ? (targetW * 0.42) : 0);
+    const textOffsetY = sideObj.img ? (targetW * 0.56) : (sideObj.clipart ? (targetW * 0.54) : 0);
     ctx.fillText(sideObj.text.trim(), sideObj.x, sideObj.y + textOffsetY, maxPrintableW);
   }
 

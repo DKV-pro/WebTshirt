@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KaosCraft Studio — Desain Kaos Custom 4 Sisi & Sablon DTF</title>
-  <meta name="description" content="Desain kaos custom 4 sisi (Depan, Belakang, Kanan, Kiri) Lengan Pendek & Panjang dengan mockup foto realistis dan cetak Sablon DTF High-Res." />
+  <title>KaosCraft Studio — Order Kaos Custom & Sablon DTF</title>
+  <meta name="description" content="Pesan kaos custom sablon DTF satuan & partai. Langsung kirim file desain siap cetak atau desain sendiri 4 sisi (Depan, Belakang, Kanan, Kiri)." />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -106,7 +106,7 @@
         <span>SPESIALIS SABLON DTF SATUAN &amp; PARTAI</span>
       </span>
       <span class="hidden sm:inline text-brand-300">•</span>
-      <span>Desain 4 Sisi (Depan, Belakang, Kanan &amp; Kiri)</span>
+      <span>Kirim File Siap Cetak atau Desain Sendiri 4 Sisi</span>
       <span class="hidden md:inline text-brand-300">•</span>
       <span class="hidden md:inline">Lengan Pendek &amp; Panjang • 100% Cotton Combed</span>
     </div>
@@ -128,10 +128,11 @@
           </div>
         </button>
 
-        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-semibold text-slate-600">
+        <nav class="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-semibold text-slate-600">
           <button type="button" onclick="openStorefrontPage('katalog')" class="hover:text-brand-600 transition-colors whitespace-nowrap">Katalog Produk</button>
           <button type="button" onclick="openStorefrontPage('keunggulan-dtf')" class="hover:text-brand-600 transition-colors whitespace-nowrap">Keunggulan DTF</button>
           <button type="button" onclick="openStorefrontPage('cara-pesan')" class="hover:text-brand-600 transition-colors whitespace-nowrap">Cara Order</button>
+          <button type="button" onclick="openOrderFormPage()" class="text-brand-700 hover:text-brand-800 font-bold transition-colors whitespace-nowrap">Form Order</button>
         </nav>
 
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -154,10 +155,10 @@
 
           <button
             type="button"
-            onclick="openDesignStudioPage()"
+            onclick="openOrderFormPage()"
             class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold px-3.5 sm:px-4 rounded-xl shadow-sm shadow-brand-600/20 transition-all whitespace-nowrap shrink-0">
-            <i data-lucide="pen-tool" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
-            <span>Mulai Desain</span>
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+            <span>Pesan Sekarang</span>
           </button>
 
           <button id="mobileMenuBtn" type="button" aria-label="Buka Menu"
@@ -173,17 +174,21 @@
         <i data-lucide="layout-grid" class="w-4 h-4 text-slate-400"></i>
         <span>Katalog Produk</span>
       </button>
+      <button type="button" onclick="openOrderFormPage()" class="flex items-center gap-2.5 w-full text-left py-2.5 px-3 rounded-xl text-sm font-bold text-brand-700 bg-brand-50/70">
+        <i data-lucide="file-up" class="w-4 h-4 text-brand-600"></i>
+        <span>Langsung Isi Form Order (Upload File)</span>
+      </button>
+      <button type="button" onclick="openDesignStudioPage()" class="flex items-center gap-2.5 w-full text-left py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand-600">
+        <i data-lucide="pen-tool" class="w-4 h-4 text-slate-400"></i>
+        <span>Studio Desain Kaos 4 Sisi</span>
+      </button>
       <button type="button" onclick="openStorefrontPage('keunggulan-dtf')" class="flex items-center gap-2.5 w-full text-left py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand-600">
         <i data-lucide="sparkles" class="w-4 h-4 text-slate-400"></i>
         <span>Keunggulan Sablon DTF</span>
       </button>
-      <button type="button" onclick="openStorefrontPage('cara-pesan')" class="flex items-center gap-2.5 w-full text-left py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand-600">
-        <i data-lucide="list-ordered" class="w-4 h-4 text-slate-400"></i>
-        <span>Cara Order</span>
-      </button>
-      <button type="button" onclick="openTutorialModal()" class="flex items-center gap-2.5 w-full text-left py-2.5 px-3 rounded-xl text-sm font-semibold text-brand-700 bg-brand-50/70">
-        <i data-lucide="help-circle" class="w-4 h-4 text-brand-600"></i>
-        <span>Bantuan &amp; Tutorial Desain</span>
+      <button type="button" onclick="openTutorialModal()" class="flex items-center gap-2.5 w-full text-left py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        <i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i>
+        <span>Bantuan &amp; Cara Pesan</span>
       </button>
     </div>
   </header>
@@ -204,23 +209,30 @@
             </div>
 
             <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-              Desain Kaos 4 Sisi &amp; Cetak <span class="text-brand-600">Sablon DTF</span> Presisi.
+              Cetak Kaos <span class="text-brand-600">Sablon DTF</span> Satuan &amp; Komunitas.
             </h1>
 
             <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed">
-              Pilih model <strong class="font-semibold text-slate-800">Lengan Pendek atau Lengan Panjang</strong> 100% Cotton Combed, tempel gambar, teks, atau clip art di sisi <strong>Depan, Belakang, Lengan Kanan &amp; Kiri</strong> pada studio full layar.
+              Sudah punya file desain siap cetak? <strong class="font-semibold text-slate-800">Langsung isi form order dan unggah file Anda</strong>. Belum punya desain? Gunakan <strong class="font-semibold text-slate-800">Studio Desain 4 Sisi</strong> untuk membuat simulasi sendiri.
             </p>
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <button type="button" onclick="openDesignStudioPage()"
+              <button type="button" onclick="openOrderFormPage()"
                 class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm px-6 py-4 rounded-xl shadow-md shadow-brand-600/20 transition-all whitespace-nowrap">
-                <i data-lucide="pen-tool" class="w-4 h-4 shrink-0"></i>
-                <span>Mulai Desain Kaos Sendiri</span>
+                <i data-lucide="file-up" class="w-4 h-4 shrink-0"></i>
+                <span>Langsung Isi Form Order</span>
               </button>
-              <a href="#katalog"
-                class="inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-sm px-6 py-4 rounded-xl border border-slate-300 transition-all whitespace-nowrap">
-                <i data-lucide="layout-grid" class="w-4 h-4 text-slate-600 shrink-0"></i>
-                <span>Lihat Katalog Paket</span>
+              <button type="button" onclick="openDesignStudioPage()"
+                class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm px-6 py-4 rounded-xl transition-all whitespace-nowrap">
+                <i data-lucide="pen-tool" class="w-4 h-4 shrink-0"></i>
+                <span>Desain Sendiri di Studio</span>
+              </button>
+            </div>
+
+            <div class="pt-1">
+              <a href="#katalog" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-800 transition">
+                <span>Lihat Katalog Paket Kaos + Sablon DTF</span>
+                <i data-lucide="arrow-down" class="w-4 h-4"></i>
               </a>
             </div>
 
@@ -234,8 +246,8 @@
                 <p class="text-[11px] sm:text-xs text-slate-500">DTF High-Resolution</p>
               </div>
               <div>
-                <p class="text-lg sm:text-xl font-extrabold text-slate-900">4 Sisi Kaos</p>
-                <p class="text-[11px] sm:text-xs text-slate-500">Depan, Belakang, Kanan, Kiri</p>
+                <p class="text-lg sm:text-xl font-extrabold text-slate-900">2 Jalur Order</p>
+                <p class="text-[11px] sm:text-xs text-slate-500">Upload File / Studio</p>
               </div>
             </div>
           </div>
@@ -249,9 +261,9 @@
                   class="w-full h-full object-cover"
                 />
                 <button type="button" onclick="openDesignStudioPage()"
-                  class="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 bg-white/95 hover:bg-brand-600 text-slate-900 hover:text-white backdrop-blur-md px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-md border border-slate-200/80 transition">
+                  class="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 bg-white/95 hover:bg-slate-900 text-slate-900 hover:text-white backdrop-blur-md px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-md border border-slate-200/80 transition">
                   <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
-                  <span>Buka Studio Desain</span>
+                  <span>Coba Studio 4 Sisi</span>
                 </button>
 
                 <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md p-3.5 rounded-xl shadow-md border border-slate-200/70 flex items-center justify-between gap-3">
@@ -276,8 +288,8 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div>
           <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600">Katalog Produk Sablon DTF</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Pilih Model Kaos untuk Didesain</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-1">Klik salah satu model di bawah untuk langsung masuk ke studio desain layar penuh.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Pilih Paket Kaos &amp; Sablon DTF</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Klik <strong>Pesan Langsung</strong> jika sudah punya file desain, atau <strong>Desain</strong> untuk mengatur posisi sablon di Studio.</p>
         </div>
 
         <div id="catalogFilterTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -356,37 +368,38 @@
       </div>
     </section>
 
-    <!-- 4. ALUR 4 LANGKAH -->
+    <!-- 4. ALUR PEMESANAN (2 JALUR FLEKSIBEL) -->
     <section id="cara-pesan" class="py-12 sm:py-18 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
       <div>
         <div class="text-center max-w-2xl mx-auto mb-9">
           <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600">Alur Pemesanan Online</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">4 Langkah Desain &amp; Pesan Kaos DTF</h2>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cara Order Mudah &amp; Fleksibel</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Anda bebas memilih langsung mengunggah file desain jadi atau merancang mockup sendiri di Studio.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
             <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm mb-4">01</div>
-            <h3 class="font-bold text-slate-900 text-base mb-1.5">Buka Studio Desain</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Pilih model kaos lengan pendek atau panjang beserta warna favorit Anda di kanvas layar penuh.</p>
+            <h3 class="font-bold text-slate-900 text-base mb-1.5">Pilih Jalur Order</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Klik <strong>Langsung Isi Form Order</strong> jika file siap cetak, atau <strong>Desain Sendiri</strong> untuk membuka Studio 4 Sisi.</p>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
             <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm mb-4">02</div>
-            <h3 class="font-bold text-slate-900 text-base mb-1.5">Atur Desain 4 Sisi</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Unggah gambar, tambah teks atau clip art pada sisi Depan, Belakang, Lengan Kanan, maupun Kiri.</p>
+            <h3 class="font-bold text-slate-900 text-base mb-1.5">Unggah File / Atur Posisi</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Kirim file PNG, JPG, SVG, atau PDF resolusi tinggi dan tentukan sisi cetak (Depan, Belakang, Kanan, Kiri).</p>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
             <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm mb-4">03</div>
-            <h3 class="font-bold text-slate-900 text-base mb-1.5">Lanjut Isi Form Order</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Klik tombol lanjut di kanan atas studio untuk mengisi ukuran (S–XXL) dan data pemesan.</p>
+            <h3 class="font-bold text-slate-900 text-base mb-1.5">Isi Ukuran &amp; Alamat</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Masukkan rincian jumlah per ukuran (S–XXL) untuk Lengan Pendek atau Panjang beserta data pemesan.</p>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
             <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm mb-4">04</div>
             <h3 class="font-bold text-slate-900 text-base mb-1.5">Tersimpan &amp; Ke WhatsApp</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Mockup desain &amp; rincian pesanan otomatis masuk Google Drive dan membuka chat WhatsApp Admin.</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">File desain &amp; rincian pesanan otomatis masuk Google Drive dan langsung membuka chat WhatsApp Admin.</p>
           </div>
         </div>
       </div>
@@ -394,21 +407,29 @@
       <div class="rounded-3xl bg-brand-50 border border-brand-200 p-7 sm:p-10 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-6">
         <div class="space-y-2 text-center lg:text-left max-w-2xl">
           <span class="inline-block px-3 py-1 rounded-full bg-white text-brand-700 border border-brand-200 text-xs font-extrabold">
-            Studio Desain Kaos Layar Penuh
+            Siap Cetak Sablon DTF
           </span>
           <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-            Mulai Desain Kaos 4 Sisi Sekarang
+            Kirim File Desain Anda atau Buat di Studio
           </h3>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Lihat tampilan nyata kaos pilihan Anda pada sisi depan, belakang, lengan kanan, dan lengan kiri sebelum mengisi formulir pemesanan.
+            Tidak perlu mendesain ulang jika file Anda sudah siap—langsung isi formulir dan unggah file desain untuk segera diproses admin.
           </p>
         </div>
 
-        <button type="button" onclick="openDesignStudioPage()"
-          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm px-6 py-4 rounded-xl shadow-md shadow-brand-600/20 transition whitespace-nowrap shrink-0">
-          <i data-lucide="pen-tool" class="w-4 h-4 shrink-0"></i>
-          <span>Buka Studio Desain Full Layar</span>
-        </button>
+        <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+          <button type="button" onclick="openOrderFormPage()"
+            class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm px-6 py-4 rounded-xl shadow-md shadow-brand-600/20 transition whitespace-nowrap">
+            <i data-lucide="file-up" class="w-4 h-4 shrink-0"></i>
+            <span>Langsung Isi Form Order</span>
+          </button>
+
+          <button type="button" onclick="openDesignStudioPage()"
+            class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm px-6 py-4 rounded-xl border border-slate-300 transition whitespace-nowrap">
+            <i data-lucide="pen-tool" class="w-4 h-4 text-slate-700 shrink-0"></i>
+            <span>Buka Studio Desain</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -682,42 +703,49 @@
   </section>
 
   <!-- =========================================================
-       HALAMAN 3: FORMULIR PEMESANAN (SETELAH SELESAI DESAIN)
+       HALAMAN 3: FORMULIR PEMESANAN (LANGSUNG UPLOAD FILE / DARI STUDIO)
   ========================================================== -->
   <section id="orderPageView" class="hidden flex-1 py-6 sm:py-10 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8">
 
     <div class="flex flex-wrap items-center justify-between gap-2.5 mb-6">
       <button
         type="button"
-        onclick="openDesignStudioPage()"
+        onclick="openStorefrontPage()"
         class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-600 hover:text-brand-600 text-slate-700 text-xs sm:text-sm font-bold shadow-2xs transition whitespace-nowrap">
         <i data-lucide="arrow-left" class="w-4 h-4 shrink-0"></i>
-        <span>Kembali Edit Desain Kaos</span>
+        <span>Kembali ke Beranda</span>
       </button>
 
       <span class="text-[11px] sm:text-xs font-bold text-brand-700 bg-brand-50 px-3 py-1.5 rounded-full border border-brand-200">
-        Langkah Terakhir • Isi Detail Order DTF
+        Formulir Order Kaos &amp; Sablon DTF
       </span>
     </div>
 
-    <!-- RINGKASAN HASIL DESAIN DARI STUDIO -->
+    <!-- BANNER STATUS DESAIN (OTOMATIS MENYESUAIKAN: MODE STUDIO ATAU MODE UPLOAD LANGSUNG) -->
     <div id="orderMockupSummaryCard" class="mb-6 bg-white border border-brand-200 rounded-2xl p-4 sm:p-5 shadow-2xs">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5 min-w-0">
-          <img id="orderSummaryThumb" src="" alt="Preview Mockup Kaos" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-contain bg-[#F8FAFC] border border-slate-200 shrink-0" />
+          <!-- Thumbnail Studio (Muncul jika user mendesain di Studio) -->
+          <img id="orderSummaryThumb" src="" alt="Preview Mockup Kaos" class="hidden w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-contain bg-[#F8FAFC] border border-slate-200 shrink-0" />
+
+          <!-- Ikon Mode Upload Langsung (Muncul jika user langsung ke Form Order) -->
+          <div id="orderDirectUploadIcon" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-brand-50 border border-brand-200 text-brand-600 flex items-center justify-center shrink-0">
+            <i data-lucide="file-up" class="w-7 h-7"></i>
+          </div>
+
           <div class="min-w-0 space-y-1">
-            <span class="inline-block px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200 text-[10px] font-extrabold uppercase">
-              Desain Studio Siap Cetak DTF
+            <span id="orderSummaryBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200 text-[10px] font-extrabold uppercase">
+              Mode Order Langsung • Kirim File Desain
             </span>
-            <h2 id="orderSummaryTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Kaos Terracotta • Lengan Pendek</h2>
-            <p id="orderSummaryPrintInfo" class="text-xs text-slate-600 truncate">Sablon DTF: Depan</p>
+            <h2 id="orderSummaryTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Sudah Punya File Desain Siap Cetak?</h2>
+            <p id="orderSummaryPrintInfo" class="text-xs text-slate-600 leading-relaxed">Isi rincian ukuran di bawah dan unggah file desain Anda pada Bagian 2 (PNG, JPG, SVG, atau PDF).</p>
           </div>
         </div>
 
         <button type="button" onclick="openDesignStudioPage()"
           class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0 whitespace-nowrap">
           <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
-          <span>Ubah Desain di Studio</span>
+          <span id="orderSummaryStudioBtnLabel">Buka Studio Desain</span>
         </button>
       </div>
     </div>
@@ -794,13 +822,13 @@
         </div>
       </div>
 
-      <!-- 2. SPESIFIKASI SABLON DTF 4 SISI & FILE -->
+      <!-- 2. SPESIFIKASI SABLON DTF 4 SISI & UPLOAD FILE DESAIN -->
       <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-7 shadow-2xs">
         <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
           <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 font-extrabold text-sm flex items-center justify-center border border-brand-200 shrink-0">2</span>
           <div>
-            <h3 class="font-bold text-base sm:text-lg text-slate-900">Detail Sablon DTF 4 Sisi &amp; File Cetak</h3>
-            <p class="text-xs text-slate-500">Centang sisi yang dicetak (Depan, Belakang, Lengan Kanan, Lengan Kiri)</p>
+            <h3 class="font-bold text-base sm:text-lg text-slate-900">Detail Sablon DTF &amp; Unggah File Desain</h3>
+            <p class="text-xs text-slate-500">Pilih posisi sablon (Depan, Belakang, Sisi Kanan, Sisi Kiri) dan kirimkan file desain Anda</p>
           </div>
         </div>
 
@@ -898,13 +926,13 @@
           </div>
         </div>
 
-        <!-- Upload File Master Resolusi Tinggi / PDF -->
+        <!-- Upload File Desain Siap Cetak / File Master -->
         <div class="mb-5">
           <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-            File Master Desain Tambahan <span class="text-xs font-normal text-slate-500">(Opsional — PNG / JPG / SVG / PDF maks. 8 MB)</span>
+            Unggah File Desain Siap Cetak <span class="text-xs font-normal text-slate-500">(PNG / JPG / WEBP / SVG / PDF maks. 8 MB)</span>
           </label>
           <p class="text-[11px] text-slate-500 mb-2.5">
-            *Hasil mockup PNG dari Studio Desain otomatis tersimpan ke Google Drive saat order. Unggah file di sini jika ingin menyertakan file PDF vektor atau file master terpisah.
+            Unggah logo, gambar, atau layout siap cetak Anda di sini agar otomatis tersimpan ke Google Drive. (Jika file lebih dari 8 MB atau berupa file Corel/AI/ZIP, dapat dikirimkan menyusul via WhatsApp Admin).
           </p>
 
           <div id="dropzoneArea"
@@ -913,8 +941,8 @@
             <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-brand-600 flex items-center justify-center mx-auto mb-2 shadow-2xs">
               <i data-lucide="upload-cloud" class="w-5 h-5"></i>
             </div>
-            <p class="text-xs sm:text-sm font-bold text-slate-800">Klik untuk pilih file atau seret ke sini</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">Mendukung PNG, JPG, SVG, dan PDF (maks. 8 MB)</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-800">Klik untuk pilih file desain atau seret ke sini</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Mendukung PNG, JPG, WEBP, SVG, dan PDF (maks. 8 MB)</p>
           </div>
 
           <div id="filePreviewBox" class="hidden mt-3 p-3.5 rounded-2xl bg-white border border-brand-200 flex items-center justify-between gap-3">
@@ -937,7 +965,7 @@
 
         <div>
           <label for="designNotes" class="block text-sm font-semibold text-slate-700 mb-1.5">Catatan Tambahan Sablon DTF</label>
-          <textarea id="designNotes" rows="2" placeholder="Contoh: Bahan Combed 24s, cetak DTF sesuai simulasi studio..."
+          <textarea id="designNotes" rows="2" placeholder="Contoh: Bahan Combed 24s, logo dada kiri 8x8 cm, tulisan punggung warna putih..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600 transition"></textarea>
         </div>
       </div>
@@ -1054,7 +1082,7 @@
         <ul class="space-y-2 text-xs sm:text-sm text-slate-600 bg-[#F8FAFC] p-4 rounded-xl border border-slate-200 mb-5">
           <li class="flex items-start gap-2.5">
             <i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
-            <span><strong>Kesesuaian Desain &amp; Ukuran:</strong> Pastikan posisi desain pada 4 sisi studio, warna kaos, dan jumlah ukuran (S–XXL) sudah tepat.</span>
+            <span><strong>Kesesuaian Desain &amp; Ukuran:</strong> Pastikan posisi cetak, warna kaos, dan jumlah ukuran (S–XXL) sudah tepat.</span>
           </li>
           <li class="flex items-start gap-2.5">
             <i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
@@ -1069,7 +1097,7 @@
         <label class="flex items-start gap-3 cursor-pointer select-none mb-5">
           <input type="checkbox" id="termsCheckbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 shrink-0" />
           <span class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">
-            Saya telah memeriksa desain kaos serta rincian pesanan dan menyetujui ketentuan di atas. <span class="text-red-500">*</span>
+            Saya telah memeriksa rincian pesanan dan menyetujui ketentuan di atas. <span class="text-red-500">*</span>
           </span>
         </label>
 
@@ -1098,7 +1126,7 @@
         </span>
         <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Bukti Order Berhasil Dibuat!</h3>
         <p class="text-xs sm:text-base text-slate-600 mt-1.5 max-w-xl mx-auto">
-          Data pesanan dan mockup desain Anda telah tersimpan otomatis. Gunakan tombol di bawah ini jika WhatsApp belum terbuka otomatis.
+          Data pesanan Anda telah tersimpan otomatis. Gunakan tombol di bawah ini jika WhatsApp belum terbuka otomatis.
         </p>
       </div>
 
@@ -1137,7 +1165,7 @@
 
       <div class="pt-2 flex flex-wrap items-center justify-center gap-5">
         <button type="button" onclick="resetOrderPage()" class="text-xs font-bold text-brand-600 hover:text-brand-700 underline whitespace-nowrap">
-          + Buat Desain &amp; Pesanan Baru
+          + Buat Pesanan Baru
         </button>
         <button type="button" onclick="openStorefrontPage()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline whitespace-nowrap">
           Kembali ke Beranda
@@ -1160,7 +1188,7 @@
             <span>KaosCraft Studio</span>
           </div>
           <p class="text-xs leading-relaxed text-slate-500">
-            Spesialis kaos polos Cotton Combed dan sablon DTF High-Res satuan maupun partai besar dengan studio desain 4 sisi layar penuh.
+            Spesialis kaos polos Cotton Combed dan sablon DTF High-Res satuan maupun partai besar. Kirim file desain siap cetak atau desain sendiri di Studio 4 Sisi.
           </p>
         </div>
 
@@ -1177,19 +1205,19 @@
         <div class="space-y-2">
           <h4 class="text-slate-900 font-bold text-xs uppercase tracking-wider">Layanan &amp; Bantuan</h4>
           <ul class="space-y-1.5 text-xs text-slate-600">
+            <li><button type="button" onclick="openOrderFormPage()" class="hover:text-brand-600 transition">Form Order Langsung (Upload File)</button></li>
             <li><button type="button" onclick="openDesignStudioPage()" class="hover:text-brand-600 transition">Studio Desain Kaos 4 Sisi</button></li>
-            <li><button type="button" onclick="openTutorialModal()" class="hover:text-brand-600 transition">Panduan Cara Desain &amp; Order</button></li>
-            <li><button type="button" onclick="openStorefrontPage('keunggulan-dtf')" class="hover:text-brand-600 transition">Spesifikasi Cetak DTF</button></li>
+            <li><button type="button" onclick="openTutorialModal()" class="hover:text-brand-600 transition">Panduan Cara Order</button></li>
           </ul>
         </div>
 
         <div class="space-y-2.5">
           <h4 class="text-slate-900 font-bold text-xs uppercase tracking-wider">Workshop &amp; Order</h4>
-          <p class="text-xs text-slate-600">Senin – Sabtu: 08.00 – 17.00 WIB<br/>Studio Desain Online aktif 24 jam.</p>
-          <button type="button" onclick="openDesignStudioPage()"
+          <p class="text-xs text-slate-600">Senin – Sabtu: 08.00 – 17.00 WIB<br/>Formulir Order &amp; Studio aktif 24 jam.</p>
+          <button type="button" onclick="openOrderFormPage()"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
-            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
-            <span>Mulai Desain Sekarang</span>
+            <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+            <span>Langsung Isi Form Order</span>
           </button>
         </div>
       </div>
@@ -1302,7 +1330,7 @@
           </span>
           <div class="min-w-0">
             <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-brand-100">Pusat Bantuan</p>
-            <h3 class="font-extrabold text-sm sm:text-base leading-tight truncate">Cara Desain &amp; Order Kaos DTF</h3>
+            <h3 class="font-extrabold text-sm sm:text-base leading-tight truncate">Cara Pesan Kaos Sablon DTF</h3>
           </div>
         </div>
 
@@ -1352,13 +1380,13 @@
   <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl space-y-4">
       <div class="w-12 h-12 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto"></div>
-      <h4 class="font-extrabold text-lg text-slate-900">Menyimpan pesanan &amp; desain...</h4>
+      <h4 class="font-extrabold text-lg text-slate-900">Menyimpan pesanan &amp; file desain...</h4>
       <p class="text-xs text-slate-500 leading-relaxed">Mohon tunggu sebentar, jangan tutup halaman ini hingga diarahkan ke WhatsApp Admin.</p>
     </div>
   </div>
 
   <!-- =========================================================
-       APPLICATION LOGIC (4-SIDE SHORT & LONG SLEEVE + MULTI-STAGE ZOOM)
+       APPLICATION LOGIC (DIRECT ORDER + 4-SIDE STUDIO + MULTI-ZOOM)
   ========================================================== -->
   <script>
     // =========================================================
@@ -1367,7 +1395,6 @@
     const GAS_WEB_APP_URL = "URL_WEB_APP_GAS_ANDA";
     const ADMIN_WHATSAPP = "628XXXXXXXXXX"; // Format awalan 62 tanpa tanda +
 
-    // Path file foto kaos putih polos transparan (PNG) untuk Lengan Pendek & Lengan Panjang:
     const REAL_MOCKUP_ASSET_PATHS = {
       short: {
         front: "./kaos-depan.png",
@@ -1383,7 +1410,6 @@
       }
     };
 
-    // Level Zoom bertahap dari 75% (Zoom Out) hingga 275% (Zoom In besar)
     const ZOOM_STEPS = [0.75, 1.0, 1.35, 1.75, 2.25, 2.75];
 
     // =========================================================
@@ -1391,28 +1417,28 @@
     // =========================================================
     const TUTORIAL_STEPS = [
       {
+        icon: "file-up",
+        badge: "Jalur 1 • Sudah Punya File Desain",
+        title: "Langsung Isi Form & Unggah File",
+        desc: "Jika desain Anda sudah siap cetak, klik <strong>\"Langsung Isi Form Order\"</strong> atau <strong>\"Pesan Langsung\"</strong> di katalog untuk mengisi ukuran kaos dan mengunggah file desain."
+      },
+      {
+        icon: "pen-tool",
+        badge: "Jalur 2 • Ingin Mendesain Sendiri",
+        title: "Gunakan Studio Desain 4 Sisi",
+        desc: "Klik <strong>\"Desain Sendiri di Studio\"</strong> untuk menempel gambar, teks, atau clip art pada sisi <strong>Depan, Belakang, Sisi Kanan, atau Sisi Kiri</strong>."
+      },
+      {
         icon: "shirt",
-        badge: "Langkah 1 • Buka Studio Layar Penuh",
-        title: "Pilih Model Lengan & Warna Kaos",
-        desc: "Klik <strong>\"Mulai Desain\"</strong> untuk masuk ke studio layar penuh. Gunakan menu bawah <strong>\"Produk\"</strong> untuk memilih Lengan Pendek / Panjang dan warna kaos."
-      },
-      {
-        icon: "wand-2",
-        badge: "Langkah 2 • Desain 4 Sisi & Zoom Detail",
-        title: "Depan, Belakang, Sisi Kanan & Kiri",
-        desc: "Pilih sisi <strong>Depan, Belakang, Sisi Kanan, atau Sisi Kiri</strong> di pojok kanan atas, dan gunakan tombol <strong>Zoom In (+) / Zoom Out (−)</strong> di kiri atas untuk memperbesar detail desain."
-      },
-      {
-        icon: "shopping-cart",
-        badge: "Langkah 3 • Lanjut Isi Form",
-        title: "Klik Lanjut Isi Form di Kanan Atas",
-        desc: "Setelah desain selesai, tekan tombol <strong>\"Lanjut Isi Form\"</strong> di pojok kanan atas studio untuk mengisi jumlah ukuran (S–XXL) dan alamat pengiriman."
+        badge: "Langkah 3 • Rincian Ukuran & Sisi",
+        title: "Pilih Warna & Jumlah S–XXL",
+        desc: "Tentukan warna kaos, jumlah Lengan Pendek atau Lengan Panjang, serta centang sisi sablon DTF yang diinginkan."
       },
       {
         icon: "message-circle",
         badge: "Langkah 4 • Kirim ke WhatsApp Admin",
-        title: "Mockup Tersimpan & Terhubung ke WA",
-        desc: "Mockup desain dan rincian order Anda otomatis tersimpan ke Google Drive lalu membuka chat WhatsApp Admin secara langsung!"
+        title: "Otomatis Tersimpan & Terhubung WA",
+        desc: "File desain dan rincian pesanan otomatis tercatat di Google Drive lalu membuka chat WhatsApp Admin secara langsung!"
       }
     ];
 
@@ -1568,9 +1594,9 @@
         long: { S: 0, M: 0, L: 0, XL: 0, XXL: 0 }
       },
       studio: {
-        sleeve: "short", // "short" | "long"
-        activeSide: "front", // "front" | "back" | "right" | "left"
-        zoomStepIndex: 1, // index 1 = 1.0 (100%), range 0.75x to 2.75x
+        sleeve: "short",
+        activeSide: "front",
+        zoomStepIndex: 1,
         panX: 0,
         panY: 0,
         activeDrawer: null,
@@ -1593,13 +1619,11 @@
       lastWhatsAppUrl: ""
     };
 
-    // Offscreen canvas (900x900) for real-photo Multiply blending & masking
     const bufferCanvas = document.createElement("canvas");
     bufferCanvas.width = 900;
     bufferCanvas.height = 900;
     const bufferCtx = bufferCanvas.getContext("2d");
 
-    // Micro-cotton knit weave texture pattern (fallback when no PNG photo is loaded)
     const cottonTexturePattern = (() => {
       const tex = document.createElement("canvas");
       tex.width = 24;
@@ -1643,7 +1667,6 @@
       lucide.createIcons();
     });
 
-    // Otomatis memuat foto kaos putih polos transparan untuk Lengan Pendek & Lengan Panjang jika tersedia di folder repo
     function preloadLocalRealMockupPhotos() {
       ["short", "long"].forEach(sleeveType => {
         SIDE_ORDER.forEach(side => {
@@ -1656,9 +1679,7 @@
             updateRealPhotoStatusUI();
             renderTshirtCanvas(true);
           };
-          img.onerror = () => {
-            // Fallback ke renderer kain katun prosedural jika file PNG belum ditaruh di folder
-          };
+          img.onerror = () => {};
           img.src = assetUrl;
         });
       });
@@ -1675,7 +1696,7 @@
     }
 
     // =========================================================
-    // 6. KATALOG PRODUK DENGAN FILTER KATEGORI
+    // 6. KATALOG PRODUK (DENGAN PILIHAN PESAN LANGSUNG ATAU DESAIN)
     // =========================================================
     function filterCatalog(category) {
       state.activeCatalogFilter = category;
@@ -1715,24 +1736,50 @@
               <p class="text-[11px] sm:text-xs text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2">${item.description}</p>
             </div>
 
-            <div class="pt-2.5 sm:pt-3 border-t border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
-              <div class="min-w-0">
+            <div class="pt-2.5 sm:pt-3 border-t border-slate-100 space-y-2.5">
+              <div>
                 <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Estimasi Harga</p>
                 <p class="text-xs sm:text-sm lg:text-base font-extrabold text-brand-700 truncate">${item.price}</p>
               </div>
-              <button
-                type="button"
-                onclick="selectCatalogModel('${item.id}')"
-                class="w-full xl:w-auto inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-[11px] sm:text-xs px-3.5 py-2.5 rounded-xl transition-all whitespace-nowrap shrink-0">
-                <i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i>
-                <span>Desain Model Ini</span>
-              </button>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onclick="selectCatalogDirectOrder('${item.id}')"
+                  class="w-full inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
+                  <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Pesan Langsung</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="selectCatalogModel('${item.id}')"
+                  class="w-full inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
+                  <i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Desain</span>
+                </button>
+              </div>
             </div>
           </div>
         </article>
       `).join("");
 
       lucide.createIcons();
+    }
+
+    function selectCatalogDirectOrder(productId) {
+      const product = CATALOG_PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      selectColor(product.defaultColor, product.defaultColorHex);
+      setStudioSleeve(product.sleeve || "short");
+
+      const notesEl = document.getElementById("designNotes");
+      if (notesEl && !notesEl.value.includes(product.specNote)) {
+        notesEl.value = product.specNote;
+      }
+
+      openOrderFormPage(true);
     }
 
     function selectCatalogModel(productId) {
@@ -1834,12 +1881,47 @@
       lucide.createIcons();
     }
 
+    function hasAnyStudioArtwork() {
+      return SIDE_ORDER.some(side => hasSideArtwork(side));
+    }
+
+    function updateOrderSummaryCardMode() {
+      const hasStudioDesign = hasAnyStudioArtwork();
+      const thumbEl = document.getElementById("orderSummaryThumb");
+      const directIconEl = document.getElementById("orderDirectUploadIcon");
+      const badgeEl = document.getElementById("orderSummaryBadge");
+      const titleEl = document.getElementById("orderSummaryTitle");
+      const infoEl = document.getElementById("orderSummaryPrintInfo");
+      const btnLabelEl = document.getElementById("orderSummaryStudioBtnLabel");
+
+      if (hasStudioDesign) {
+        const activeSidesText = getSelectedPrintSidesList().join(", ");
+        const sleeveLabel = state.studio.sleeve === "short" ? "Lengan Pendek" : "Lengan Panjang";
+
+        thumbEl.src = exportMockupDataUrl();
+        thumbEl.classList.remove("hidden");
+        directIconEl.classList.add("hidden");
+
+        badgeEl.textContent = "Desain Studio Siap Cetak DTF";
+        titleEl.textContent = `Kaos ${state.selectedColor} • ${sleeveLabel}`;
+        infoEl.textContent = `Metode: Sablon DTF • Sisi: ${activeSidesText}`;
+        btnLabelEl.textContent = "Ubah Desain di Studio";
+      } else {
+        thumbEl.classList.add("hidden");
+        directIconEl.classList.remove("hidden");
+
+        badgeEl.textContent = "Mode Order Langsung • Kirim File Desain";
+        titleEl.textContent = "Sudah Punya File Desain Siap Cetak?";
+        infoEl.textContent = "Isi rincian ukuran di bawah dan unggah file desain Anda pada Bagian 2 (PNG, JPG, SVG, atau PDF).";
+        btnLabelEl.textContent = "Buka Studio Desain";
+      }
+    }
+
     function proceedFromStudioToOrderForm() {
       const frontHas = hasSideArtwork("front");
       const backHas = hasSideArtwork("back");
       const rightHas = hasSideArtwork("right");
       const leftHas = hasSideArtwork("left");
-
       const anyDesign = frontHas || backHas || rightHas || leftHas;
 
       document.getElementById("chkSideFront").checked = frontHas || !anyDesign;
@@ -1847,14 +1929,6 @@
       document.getElementById("chkSideRight").checked = rightHas;
       document.getElementById("chkSideLeft").checked = leftHas;
       updatePrintSideVisibility();
-
-      const activeSidesText = getSelectedPrintSidesList().join(", ");
-      const cleanMockupDataUrl = exportMockupDataUrl();
-      document.getElementById("orderSummaryThumb").src = cleanMockupDataUrl;
-
-      const sleeveLabel = state.studio.sleeve === "short" ? "Lengan Pendek" : "Lengan Panjang";
-      document.getElementById("orderSummaryTitle").textContent = `Kaos ${state.selectedColor} • ${sleeveLabel}`;
-      document.getElementById("orderSummaryPrintInfo").textContent = `Metode: Sablon DTF • Sisi: ${activeSidesText}`;
 
       openOrderFormPage(true);
     }
@@ -1872,6 +1946,8 @@
       if (!document.getElementById("orderSuccessView").classList.contains("hidden")) {
         resetOrderPage(false);
       }
+
+      updateOrderSummaryCardMode();
 
       if (pushHash) {
         history.pushState(null, "", "#order");
@@ -1942,7 +2018,7 @@
     }
 
     function resetCanvasZoom() {
-      state.studio.zoomStepIndex = 1; // 100%
+      state.studio.zoomStepIndex = 1;
       state.studio.panX = 0;
       state.studio.panY = 0;
       applyCanvasZoomTransform();
@@ -2047,12 +2123,14 @@
       const shortBtn = document.getElementById("drawerSleeveShortBtn");
       const longBtn = document.getElementById("drawerSleeveLongBtn");
 
-      if (sleeveType === "short") {
-        shortBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-brand-600 text-white transition";
-        longBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
-      } else {
-        longBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-brand-600 text-white transition";
-        shortBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      if (shortBtn && longBtn) {
+        if (sleeveType === "short") {
+          shortBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-brand-600 text-white transition";
+          longBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        } else {
+          longBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-brand-600 text-white transition";
+          shortBtn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        }
       }
 
       updateRealPhotoStatusUI();
@@ -2344,7 +2422,6 @@
       const textColor = document.getElementById("studioTextColor");
       const scaleSlider = document.getElementById("studioScaleSlider");
 
-      // Upload Foto Kaos Real (PNG Transparan) untuk Sisi & Lengan Aktif
       realMockupInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -2365,7 +2442,6 @@
         realMockupInput.value = "";
       });
 
-      // Upload Desain Sablon DTF Pelanggan
       studioImgInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -2421,7 +2497,6 @@
         renderTshirtCanvas(true);
       });
 
-      // Mouse Wheel Zoom In / Zoom Out di Stage Kanvas
       stage.addEventListener("wheel", (e) => {
         if (state.studio.activeDrawer) return;
         e.preventDefault();
@@ -2469,7 +2544,6 @@
           state.studio.dragOffsetY = pt.y - sideObj.y;
           return true;
         }
-        // Jika kanvas sedang di-zoom (> 100%) dan klik di luar artwork, aktifkan Pan (geser tampilan)
         if (getCurrentZoomScale() > 1.0) {
           state.studio.isPanning = true;
           state.studio.isDragging = false;
@@ -2517,7 +2591,6 @@
       window.addEventListener("mousemove", (e) => movePointerInteraction(e.clientX, e.clientY));
       window.addEventListener("mouseup", endPointerInteraction);
 
-      // Touch & Pinch-to-Zoom Support
       function getTouchDistance(t1, t2) {
         return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
       }
@@ -2542,7 +2615,6 @@
           e.preventDefault();
           const dist = getTouchDistance(e.touches[0], e.touches[1]);
           const targetScale = state.studio.pinchStartZoom * (dist / state.studio.pinchStartDist);
-          // Cari langkah zoom terdekat
           let nearestIdx = 1;
           let minDiff = Infinity;
           ZOOM_STEPS.forEach((stepVal, idx) => {
@@ -2602,7 +2674,6 @@
         ctx.quadraticCurveTo(112, 430, 188, 448);
         ctx.bezierCurveTo(204, 412, 216, 382, 226, 358);
       } else {
-        // Lengan Panjang proporsional dengan tapering ke pergelangan
         ctx.bezierCurveTo(106, 292, 62, 470, 32, 705);
         ctx.quadraticCurveTo(78, 724, 126, 722);
         ctx.bezierCurveTo(168, 550, 202, 422, 226, 358);
@@ -2710,9 +2781,6 @@
       bufferCtx.clearRect(0, 0, W, H);
       let targetW = 140;
 
-      // =====================================================
-      // MODE 1: FOTO KAOS REAL (PNG TRANSPARAN) + MULTIPLY BLEND
-      // =====================================================
       if (activeRealPhoto) {
         const photo = activeRealPhoto;
         const pad = 45;
@@ -2758,9 +2826,6 @@
         ctx.restore();
 
       } else if (side === "front" || side === "back") {
-        // =====================================================
-        // MODE 2A: CADANGAN DEPAN & BELAKANG (PENDEK & PANJANG)
-        // =====================================================
         bufferCtx.save();
         buildFrontBackShirtPath(bufferCtx, sleeveType);
         bufferCtx.fillStyle = shirtHex;
@@ -2848,7 +2913,6 @@
         bufferCtx.fillStyle = bodyGrad;
         bufferCtx.fillRect(0, 0, W, H);
 
-        // Lipatan kain alami badan & siku lengan panjang
         const folds = [
           { x1: 230, y1: 350, cx: 305, cy: 480, x2: 272, y2: 660, w: 26 },
           { x1: 670, y1: 350, cx: 595, cy: 490, x2: 622, y2: 675, w: 26 },
@@ -2873,7 +2937,6 @@
         });
         bufferCtx.restore();
 
-        // Jahitan pangkal lengan & manset rib lengan panjang
         bufferCtx.save();
         bufferCtx.strokeStyle = darkShirt ? "rgba(0,0,0,0.45)" : "rgba(15,23,42,0.18)";
         bufferCtx.lineWidth = 2;
@@ -2884,7 +2947,6 @@
         bufferCtx.bezierCurveTo(688, 240, 672, 300, 674, 358);
         bufferCtx.stroke();
 
-        // Manset rib khusus Lengan Panjang
         if (sleeveType === "long") {
           bufferCtx.fillStyle = darkShirt ? "rgba(0,0,0,0.22)" : "rgba(15,23,42,0.06)";
           bufferCtx.beginPath();
@@ -2944,9 +3006,6 @@
         ctx.restore();
 
       } else {
-        // =====================================================
-        // MODE 2B: CADANGAN PROFIL SAMPING (SISI KANAN & KIRI)
-        // =====================================================
         const isLeftSide = side === "left";
 
         bufferCtx.save();
@@ -3017,7 +3076,6 @@
         bufferCtx.strokeStyle = darkShirt ? "rgba(0,0,0,0.45)" : "rgba(15,23,42,0.18)";
         bufferCtx.stroke();
 
-        // Manset rib khusus Lengan Panjang pada tampilan samping
         if (sleeveType === "long") {
           bufferCtx.fillStyle = darkShirt ? "rgba(0,0,0,0.22)" : "rgba(15,23,42,0.06)";
           bufferCtx.fillRect(360, 700, 180, 46);
@@ -3072,7 +3130,6 @@
         ctx.restore();
       }
 
-      // Interactive Selection Frame around Artwork (Studio Mode Only)
       if (showGuides && hasSideArtwork(side)) {
         const boxW = targetW + 24;
         const boxH = targetW * 1.15 + 24;
@@ -3170,6 +3227,9 @@
       });
 
       updateStudioStatusUI();
+      if (state.currentView === "order") {
+        updateOrderSummaryCardMode();
+      }
       renderTshirtCanvas(true);
     }
 
@@ -3543,8 +3603,9 @@
       const shortBreakdown = formatSizeBreakdown(state.quantities.short);
       const longBreakdown = formatSizeBreakdown(state.quantities.long);
 
+      // Prioritaskan file yang diunggah langsung; jika tidak ada tapi user mendesain di Studio, ekspor mockup Studio; jika keduanya kosong, kirim null (file dikirim menyusul via WA)
       let finalFilePayload = state.uploadedFile;
-      if (!finalFilePayload) {
+      if (!finalFilePayload && hasAnyStudioArtwork()) {
         const mockupBase64 = exportMockupDataUrl().split(",")[1];
         finalFilePayload = {
           name: `Mockup-DTF-${customerName.replace(/\s+/g, "_")}.png`,
@@ -3589,7 +3650,7 @@
         }
 
         const orderId = result.orderId;
-        const fileUrl = result.fileUrl || "Mockup tersimpan";
+        const fileUrl = result.fileUrl || "Akan dikirim menyusul via WhatsApp";
 
         const pesanWhatsApp = buildWhatsAppMessage({
           orderId,
@@ -3676,7 +3737,7 @@
         lines.push(`• Sablon Sisi Kiri: ${d.leftDetail}`);
       }
       lines.push(
-        `• Link Desain / Mockup: ${d.fileUrl}`,
+        `• File Desain / Mockup: ${d.fileUrl}`,
         `• Catatan Desain: ${d.designNotes}`,
         ``,
         `*4. PENGIRIMAN & PEMBAYARAN*`,
@@ -3761,6 +3822,7 @@
       document.getElementById("chkSideRight").checked = false;
       document.getElementById("chkSideLeft").checked = false;
       updatePrintSideVisibility();
+      updateOrderSummaryCardMode();
 
       document.getElementById("orderSuccessView").classList.add("hidden");
       document.getElementById("orderMockupSummaryCard").classList.remove("hidden");

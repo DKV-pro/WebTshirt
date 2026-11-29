@@ -1,0 +1,51 @@
+body {
+  background-color: #F8FAFC;
+  color: #0F172A;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-modal-pop {
+  animation: modalPop 0.2s ease-out forwards;
+}
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-sheet-up {
+  animation: sheetSlideUp 0.18s ease-out forwards;
+}
+@keyframes questionMiniPopup {
+  0%, 100% { transform: translateY(0) scale(1); }
+  18% { transform: translateY(-3px) scale(1.1); }
+  32% { transform: translateY(0) scale(0.97); }
+  45% { transform: translateY(-2px) scale(1.04); }
+  60% { transform: translateY(0) scale(1); }
+}
+@keyframes bubbleFloat {
+  0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+  50% { opacity: 1; transform: translateY(-2.5px) scale(1.05); }
+}
+.animate-question-pop {
+  animation: questionMiniPopup 2.6s ease-in-out infinite;
+}
+.animate-help-bubble {
+  animation: bubbleFloat 2.4s ease-in-out infinite;
+}

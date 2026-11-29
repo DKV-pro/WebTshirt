@@ -2,7 +2,7 @@
 // KONFIGURASI UTAMA & DATA MASTER KATALOG / WARNA / STUDIO
 // =========================================================
 const GAS_WEB_APP_URL = "URL_WEB_APP_GAS_ANDA";
-const ADMIN_WHATSAPP = "628XXXXXXXXXX"; // Format awalan 62 tanpa tanda +
+const ADMIN_WHATSAPP = "6282143909598"; // Format awalan 62 tanpa tanda +
 
 const REAL_MOCKUP_ASSET_PATHS = {
   short: {
@@ -142,15 +142,107 @@ const TSHIRT_COLORS = [
   { name: "Kuning Mustard", hex: "#D97706", border: "#D97706" }
 ];
 
+// =========================================================
+// STOK CLIP ART BAWAAN (VEKTOR SVG & PNG SIAP CETAK)
+// Anda bisa menambahkan file PNG/SVG sendiri ke folder assets/clipart/
+// dengan format:
+// { id: "unik", label: "Nama", src: "./assets/clipart/nama-file.png" }
+// =========================================================
 const CLIPART_ITEMS = [
-  { id: "star", label: "Bintang", emoji: "★", color: "#FACC15" },
-  { id: "bolt", label: "Petir", emoji: "⚡", color: "#F59E0B" },
-  { id: "crown", label: "Mahkota", emoji: "♛", color: "#FBBF24" },
-  { id: "fire", label: "Api", emoji: "🔥", color: "#EF4444" },
-  { id: "heart", label: "Hati", emoji: "♥", color: "#F43F5E" },
-  { id: "shield", label: "Perisai", emoji: "🛡️", color: "#38BDF8" },
-  { id: "trophy", label: "Juara", emoji: "🏆", color: "#F59E0B" },
-  { id: "target", label: "Target", emoji: "🎯", color: "#10B981" }
+  {
+    id: "vec-crown",
+    label: "Mahkota",
+    tintable: true,
+    defaultColor: "#FACC15",
+    src: "https://api.iconify.design/mdi/crown.svg?width=256&height=256"
+  },
+  {
+    id: "vec-lightning",
+    label: "Petir",
+    tintable: true,
+    defaultColor: "#F59E0B",
+    src: "https://api.iconify.design/mdi/lightning-bolt.svg?width=256&height=256"
+  },
+  {
+    id: "vec-fire",
+    label: "Api",
+    tintable: true,
+    defaultColor: "#EF4444",
+    src: "https://api.iconify.design/mdi/fire.svg?width=256&height=256"
+  },
+  {
+    id: "vec-star-badge",
+    label: "Bintang",
+    tintable: true,
+    defaultColor: "#FACC15",
+    src: "https://api.iconify.design/mdi/star-four-points.svg?width=256&height=256"
+  },
+  {
+    id: "vec-eagle",
+    label: "Elang",
+    tintable: true,
+    defaultColor: "#FFFFFF",
+    src: "https://api.iconify.design/game-icons/eagle-emblem.svg?width=256&height=256"
+  },
+  {
+    id: "vec-skull",
+    label: "Tengkorak",
+    tintable: true,
+    defaultColor: "#FFFFFF",
+    src: "https://api.iconify.design/game-icons/skull-crossed-bones.svg?width=256&height=256"
+  },
+  {
+    id: "vec-shield",
+    label: "Perisai",
+    tintable: true,
+    defaultColor: "#38BDF8",
+    src: "https://api.iconify.design/mdi/shield-star.svg?width=256&height=256"
+  },
+  {
+    id: "vec-trophy",
+    label: "Juara",
+    tintable: true,
+    defaultColor: "#FBBF24",
+    src: "https://api.iconify.design/mdi/trophy.svg?width=256&height=256"
+  },
+  {
+    id: "vec-volleyball",
+    label: "Voli",
+    tintable: true,
+    defaultColor: "#FFFFFF",
+    src: "https://api.iconify.design/mdi/volleyball.svg?width=256&height=256"
+  },
+  {
+    id: "vec-wings",
+    label: "Sayap",
+    tintable: true,
+    defaultColor: "#FFFFFF",
+    src: "https://api.iconify.design/game-icons/angel-wings.svg?width=256&height=256"
+  },
+  {
+    id: "vec-rocket",
+    label: "Roket",
+    tintable: true,
+    defaultColor: "#38BDF8",
+    src: "https://api.iconify.design/mdi/rocket-launch.svg?width=256&height=256"
+  },
+  {
+    id: "vec-wolf",
+    label: "Serigala",
+    tintable: true,
+    defaultColor: "#FFFFFF",
+    src: "https://api.iconify.design/game-icons/wolf-head.svg?width=256&height=256"
+  }
+];
+
+const CLIPART_CATEGORIES = [
+  { id: "preset", label: "Bawaan", query: "" },
+  { id: "streetwear", label: "Streetwear", query: "skull crown flame wing" },
+  { id: "sport", label: "Olahraga", query: "volleyball football trophy" },
+  { id: "animals", label: "Hewan", query: "eagle wolf lion tiger" },
+  { id: "music", label: "Musik", query: "guitar headphone music" },
+  { id: "gaming", label: "Gaming", query: "gamepad dragon sword" },
+  { id: "nature", label: "Alam", query: "mountain palm sun wave" }
 ];
 
 const SIZES = ["S", "M", "L", "XL", "XXL"];

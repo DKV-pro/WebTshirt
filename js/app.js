@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
   preloadLocalRealMockupPhotos();
   renderCatalogGrid("all");
   renderStudioProductSelectors();
+  renderClipartCategoryPills();
+  state.studio.clipartResults = [...CLIPART_ITEMS];
   renderClipartGrid();
   renderOrderColorSwatches();
   renderSizeMatrices();

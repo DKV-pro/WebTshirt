@@ -1,5 +1,5 @@
 // =========================================================
-// MESIN STUDIO DESAIN 4 SISI, CLIP ART VEKTOR/PNG & MULTI-ZOOM
+// MESIN STUDIO DESAIN 4 SISI, CLIP ART INLINE SVG & MULTI-ZOOM
 // =========================================================
 let clipartSearchDebounceTimer = null;
 
@@ -249,6 +249,10 @@ function openStudioDrawer(tabName) {
     renderStudioPresetButtons();
     updateRealPhotoStatusUI();
   }
+  if (tabName === "clipart") {
+    renderClipartCategoryPills();
+    renderClipartGrid();
+  }
   lucide.createIcons();
 }
 
@@ -298,47 +302,111 @@ function renderStudioPresetButtons() {
 }
 
 // =========================================================
-// CLIP ART VEKTOR OFFLINE/INSTAN + BATCH JSON ICONIFY
+// MESIN CLIP ART INLINE SVG & PENCARIAN VEKTOR ANTI-GAGAL
 // =========================================================
-function buildResolvedClipartSrc(item, overrideColor = null) {
-  if (!item) return "";
-  const chosenColor = overrideColor !== null ? overrideColor : state.studio.clipartColor;
+const FALLBACK_BUILTIN_CLIPARTS = [
+  { id: "local-crown", group: "streetwear", label: "Mahkota", defaultColor: "#FACC15", svgBody: `<path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5m14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1Z"/>` },
+  { id: "local-lightning", group: "streetwear", label: "Petir", defaultColor: "#F59E0B", svgBody: `<path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66l.19-.34L12.92 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15L11 21Z"/>` },
+  { id: "local-fire", group: "streetwear", label: "Api", defaultColor: "#EF4444", svgBody: `<path d="M17.66 11.2c-.23-.3-.51-.56-.77-.82c-.67-.6-1.43-1.03-2.07-1.66C13.33 7.26 13 4.85 13.95 3c-.95.23-1.78.75-2.49 1.32c-2.59 2.08-3.61 5.75-2.39 8.9c.04.1.08.2.08.33c0 .22-.15.42-.35.5c-.23.1-.47.04-.66-.12a.58.58 0 0 1-.14-.17c-1.13-1.43-1.31-3.48-.55-5.12C5.78 10 4.87 12.3 5 14.47c.06.5.12 1 .29 1.5c.14.6.41 1.2.71 1.73c1.08 1.73 2.95 2.97 4.96 3.22c2.14.27 4.43-.12 6.07-1.6c1.83-1.66 2.47-4.32 1.53-6.6l-.13-.26c-.21-.46-.77-1.26-.77-1.26m-3.16 6.3c-.28.24-.74.5-1.1.6c-1.12.4-2.24-.16-2.9-.82c1.19-.28 1.9-1.16 2.11-2.05c.17-.8-.15-1.46-.28-2.23c-.12-.74-.1-1.37.17-2.06c.19.38.39.76.63 1.06c.77 1 1.98 1.44 2.24 2.8c.04.14.06.28.06.43c.03.82-.33 1.72-.93 2.27Z"/>` },
+  { id: "local-star", group: "streetwear", label: "Bintang", defaultColor: "#FACC15", svgBody: `<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2L9.19 8.63L2 9.24l5.46 4.73L5.82 21L12 17.27Z"/>` },
+  { id: "local-skull", group: "streetwear", label: "Tengkorak", defaultColor: "#111827", svgBody: `<path d="M12 2a9 9 0 0 0-9 9c0 3.07 1.54 5.78 3.9 7.4V21a1 1 0 0 0 1 1h8.2a1 1 0 0 0 1-1v-2.6A8.99 8.99 0 0 0 21 11a9 9 0 0 0-9-9M8.5 14A2.5 2.5 0 0 1 6 11.5A2.5 2.5 0 0 1 8.5 9a2.5 2.5 0 0 1 2.5 2.5A2.5 2.5 0 0 1 8.5 14m2.5 3l1-2l1 2h-2m4.5-3a2.5 2.5 0 0 1-2.5-2.5A2.5 2.5 0 0 1 15.5 9a2.5 2.5 0 0 1 2.5 2.5a2.5 2.5 0 0 1-2.5 2.5Z"/>` },
+  { id: "local-shield", group: "streetwear", label: "Perisai", defaultColor: "#0284C7", svgBody: `<path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12c5.16-1.26 9-6.45 9-12V5l-9-4m0 4.68l3.5 1.55v3.52c0 2.75-1.9 5.32-3.5 6.07c-1.6-.75-3.5-3.32-3.5-6.07V7.23L12 5.68Z"/>` },
+  { id: "local-volleyball", group: "sport", label: "Bola Voli", defaultColor: "#0F172A", svgBody: `<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m1 2.07c3.07.38 5.57 2.52 6.54 5.36L13 5.65V4.07M8 5.08c1.18-.69 2.54-1.08 4-1.08v7.35l-3 1.73V5.08M4.26 14C4.1 13.36 4 12.69 4 12c0-2.22.91-4.23 2.38-5.68l1.62.94v8.2l-3.74-1.46M12 20c-2.66 0-5.02-1.3-6.48-3.3l6.48-3.74l5.2 3C15.83 18.43 14.04 20 12 20m6.3-5.12l-5.3-3.06V7.96l6.71 3.87c.18.69.29 1.42.29 2.17c0 .3-.03.59-.07.88h-1.63Z"/>` },
+  { id: "local-soccer", group: "sport", label: "Sepak Bola", defaultColor: "#0F172A", svgBody: `<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m1 3.3l1.35-.95a8.01 8.01 0 0 1 4.38 3.34l-.39 1.34l-1.35.46L13 6.7V5.3m-3.35-.95L11 5.3v1.4L7.01 9.49l-1.35-.46l-.39-1.34a8.01 8.01 0 0 1 4.38-3.34M7.08 17.11l-1.14.1A7.938 7.938 0 0 1 4 12c0-.12.01-.23.02-.35l1-.73l1.38.48l1.46 4.34l-.78 1.37m7.42 2.48c-.79.26-1.63.41-2.5.41s-1.71-.15-2.5-.41l-.69-1.49l.64-1.1h5.11l.64 1.1l-.7 1.49M14.27 15H9.73l-1.35-4.02L12 8.44l3.63 2.54L14.27 15m3.79 2.21l-1.14-.1l-.79-1.37l1.46-4.34l1.39-.47l1 .73c.01.11.02.22.02.34c0 1.99-.73 3.81-1.94 5.21Z"/>` },
+  { id: "local-basketball", group: "sport", label: "Basket", defaultColor: "#EA580C", svgBody: `<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m5.23 2.91A7.94 7.94 0 0 1 19.93 11h-3.02c-.22-2.21-1.17-4.27-2.69-5.88l3.01-.21M13 4.07c1.61 1.48 2.66 3.55 2.9 5.93H13V4.07M11 4.07V10H8.1c.24-2.38 1.29-4.45 2.9-5.93M6.77 4.91l3.01.21A9.93 9.93 0 0 0 7.09 11H4.07a7.94 7.94 0 0 1 2.7-6.09M4.07 13h3.02c.22 2.21 1.17 4.27 2.69 5.88l-3.01.21A7.94 7.94 0 0 1 4.07 13M11 19.93c-1.61-1.48-2.66-3.55-2.9-5.93H11v5.93m2 0V14h2.9c-.24 2.38-1.29 4.45-2.9 5.93m4.23-.84l-3.01-.21c1.52-1.61 2.47-3.67 2.69-5.88h3.02a7.94 7.94 0 0 1-2.7 6.09Z"/>` },
+  { id: "local-trophy", group: "sport", label: "Piala Juara", defaultColor: "#D97706", svgBody: `<path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2M5 8V7h2v3.82C5.84 10.4 5 9.3 5 8m14 0c0 1.3-.84 2.4-2 2.82V7h2v1Z"/>` },
+  { id: "local-dumbbell", group: "sport", label: "Barbel Gym", defaultColor: "#1E293B", svgBody: `<path d="M20.57 14.86L22 13.43L20.57 12L17 15.57L8.43 7L12 3.43L10.57 2L9.14 3.43L7.71 2L5.57 4.14L4.14 2.71L2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57L3.43 12L7 8.43L15.57 17L12 20.57L13.43 22l1.43-1.43L16.29 22l2.14-2.14l1.43 1.43l1.43-1.43l-1.43-1.43L22 16.29l-1.43-1.43Z"/>` },
+  { id: "local-car", group: "transport", label: "Mobil Sport", defaultColor: "#DC2626", svgBody: `<path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99M6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16m11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5s1.5.67 1.5 1.5s-.67 1.5-1.5 1.5M5 11l1.5-4.5h11L19 11H5Z"/>` },
+  { id: "local-motorcycle", group: "transport", label: "Motor", defaultColor: "#0F172A", svgBody: `<path d="M19.44 9.03L15.41 5H11v2h3.59l2 2H5c-2.8 0-5 2.2-5 5s2.2 5 5 5c2.46 0 4.45-1.69 4.9-4h1.65l2.77-2.77c-.21.54-.32 1.14-.32 1.77c0 2.8 2.2 5 5 5s5-2.2 5-5c0-2.65-1.97-4.77-4.56-4.97M7.82 15C7.4 16.15 6.28 17 5 17c-1.63 0-3-1.37-3-3s1.37-3 3-3c1.28 0 2.4.85 2.82 2H5v2h2.82M19 17c-1.66 0-3-1.34-3-3s1.34-3 3-3s3 1.34 3 3s-1.34 3-3 3Z"/>` },
+  { id: "local-airplane", group: "transport", label: "Pesawat", defaultColor: "#0284C7", svgBody: `<path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1l3.5 1v-1.5L13 19v-5.5l8 2.5Z"/>` },
+  { id: "local-rocket", group: "transport", label: "Roket", defaultColor: "#2563EB", svgBody: `<path d="M13.13 22.19L11.5 18.36C13.07 17.78 14.54 17 15.9 16.09L13.13 22.19M5.64 12.5L1.81 10.87L7.91 8.1C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39C21.61 2.39 16.66 .269 11 5.93C8.81 8.12 7.5 10.53 6.65 12.64C6.37 13.39 6.56 14.21 7.11 14.77L9.24 16.89C9.79 17.45 10.61 17.63 11.36 17.35C13.5 16.53 15.88 15.19 18.07 13C23.73 7.34 21.61 2.39 21.61 2.39M14.54 9.46C13.76 8.68 13.76 7.41 14.54 6.63S16.59 5.85 17.37 6.63C18.14 7.41 18.15 8.68 17.37 9.46C16.59 10.24 15.32 10.24 14.54 9.46Z"/>` },
+  { id: "local-bicycle", group: "transport", label: "Sepeda", defaultColor: "#059669", svgBody: `<path d="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2s-2 .9-2 2s.9 2 2 2M5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5s5-2.2 5-5s-2.2-5-5-5m0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5s3.5 1.6 3.5 3.5s-1.6 3.5-3.5 3.5m5.8-10l2.4-2.4l.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.6-1.6-.6s-1.1.2-1.4.6L7.8 8.4c-.4.4-.6.9-.6 1.4c0 .6.2 1.1.6 1.4L11 14v5h2v-6.2l-2.2-2.3M19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5s5-2.2 5-5s-2.2-5-5-5m0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5s3.5 1.6 3.5 3.5s-1.6 3.5-3.5 3.5Z"/>` },
+  { id: "local-gamepad", group: "game", label: "Stik Game", defaultColor: "#7C3AED", svgBody: `<path d="M7.97 16L5 19c-.73.73-1.79.89-2.66.41c-.87-.48-1.34-1.45-1.15-2.43l1.39-7.24C3.03 7.36 5.11 5.65 7.53 5.65h8.94c2.42 0 4.5 1.71 4.95 4.09l1.39 7.24c.19.98-.28 1.95-1.15 2.43c-.87.48-1.93.32-2.66-.41l-2.97-3H7.97M7 8v2H5v2h2v2h2v-2h2v-2H9V8H7m8.5 1a1.5 1.5 0 0 0-1.5 1.5a1.5 1.5 0 0 0 1.5 1.5a1.5 1.5 0 0 0 1.5-1.5A1.5 1.5 0 0 0 15.5 9m2 3a1.5 1.5 0 0 0-1.5 1.5a1.5 1.5 0 0 0 1.5 1.5a1.5 1.5 0 0 0 1.5-1.5a1.5 1.5 0 0 0-1.5-1.5Z"/>` },
+  { id: "local-sword", group: "game", label: "Pedang", defaultColor: "#1E293B", svgBody: `<path d="M6.92 5H5l9 9l1-.94m4.96 6.06l-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12l-2.68 2.66l-1.41-1.41l1.42-1.42L3 7.75V3h4.75l8.92 8.92l1.42-1.42l1.41 1.41l-2.67 2.67l3.12 3.12c.4.4.4 1.03.01 1.42Z"/>` },
+  { id: "local-headset", group: "game", label: "Headset", defaultColor: "#0284C7", svgBody: `<path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h4v1h-7v2h6c1.66 0 3-1.34 3-3V10a9 9 0 0 0-9-9Z"/>` },
+  { id: "local-mountain", group: "nature", label: "Gunung", defaultColor: "#059669", svgBody: `<path d="M14 6l-3.75 5l2.85 3.8l-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6Z"/>` },
+  { id: "local-music", group: "nature", label: "Musik", defaultColor: "#D97706", svgBody: `<path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55c-2.21 0-4 1.79-4 4s1.79 4 4 4s4-1.79 4-4V7h4V3h-6Z"/>` }
+];
 
-  if (item.svgBody) {
-    const effectiveColor = chosenColor || item.defaultColor || "#111827";
-    const viewBox = item.viewBox || "0 0 24 24";
-    const coloredBody = item.svgBody.replace(/currentColor/gi, effectiveColor);
-    const svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="256" height="256" fill="${effectiveColor}" color="${effectiveColor}">${coloredBody}</svg>`;
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgString)}`;
+const FALLBACK_CATEGORIES = [
+  { id: "preset", label: "Semua Bawaan", localGroup: "all", query: "" },
+  { id: "sport", label: "Sport", localGroup: "sport", query: "sport" },
+  { id: "transport", label: "Transport", localGroup: "transport", query: "car" },
+  { id: "game", label: "Game", localGroup: "game", query: "gamepad" },
+  { id: "streetwear", label: "Streetwear", localGroup: "streetwear", query: "crown" },
+  { id: "animals", label: "Hewan", localGroup: "", query: "eagle" },
+  { id: "nature", label: "Alam & Musik", localGroup: "nature", query: "mountain" }
+];
+
+const FALLBACK_DICT = {
+  olahraga: "sport", bola: "ball", voli: "volleyball", basket: "basketball",
+  futsal: "soccer", sepakbola: "soccer", piala: "trophy", juara: "trophy",
+  mobil: "car", motor: "motorcycle", pesawat: "airplane", kapal: "ship",
+  sepeda: "bicycle", truk: "truck", kereta: "train", roket: "rocket",
+  game: "gamepad", gaming: "gamepad", stik: "gamepad", pedang: "sword",
+  naga: "dragon", mahkota: "crown", api: "fire", petir: "lightning",
+  tengkorak: "skull", elang: "eagle", serigala: "wolf", singa: "lion",
+  harimau: "tiger", hewan: "animal", gunung: "mountain", musik: "music",
+  gitar: "guitar", bintang: "star", sayap: "wing", perisai: "shield"
+};
+
+function getBuiltinCliparts() {
+  if (typeof CLIPART_ITEMS !== "undefined" && Array.isArray(CLIPART_ITEMS) && CLIPART_ITEMS.some(i => i.svgBody)) {
+    return CLIPART_ITEMS;
   }
+  return FALLBACK_BUILTIN_CLIPARTS;
+}
 
-  return item.src || "";
+function getClipartCategories() {
+  if (typeof CLIPART_CATEGORIES !== "undefined" && Array.isArray(CLIPART_CATEGORIES)) {
+    return CLIPART_CATEGORIES;
+  }
+  return FALLBACK_CATEGORIES;
 }
 
 function normalizeClipartSearchQuery(rawQuery) {
+  const dict = (typeof CLIPART_ID_TO_EN !== "undefined") ? CLIPART_ID_TO_EN : FALLBACK_DICT;
   const cleaned = rawQuery.trim().toLowerCase();
   if (!cleaned) return "";
-
-  if (CLIPART_ID_TO_EN[cleaned]) {
-    return CLIPART_ID_TO_EN[cleaned];
-  }
-
+  if (dict[cleaned]) return dict[cleaned];
   const firstWord = cleaned.split(/\s+/)[0];
-  return CLIPART_ID_TO_EN[firstWord] || firstWord;
+  return dict[firstWord] || firstWord;
+}
+
+function buildClipartSvgMarkup(item, overrideColor = null) {
+  const chosenColor = overrideColor !== null ? overrideColor : (state.studio.clipartColor || "");
+  const effectiveColor = chosenColor || item.defaultColor || "#111827";
+  const viewBox = item.viewBox || "0 0 24 24";
+  const rawBody = item.svgBody || `<circle cx="12" cy="12" r="9"/>`;
+  const coloredBody = rawBody.replace(/currentColor/gi, effectiveColor);
+  return {
+    effectiveColor,
+    viewBox,
+    coloredBody,
+    svgString: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="256" height="256" fill="${effectiveColor}" color="${effectiveColor}">${coloredBody}</svg>`
+  };
+}
+
+function svgStringToBase64DataUrl(svgString) {
+  const bytes = new TextEncoder().encode(svgString);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return `data:image/svg+xml;base64,${btoa(binary)}`;
 }
 
 function renderClipartCategoryPills() {
   const container = document.getElementById("clipartCategoryPills");
   if (!container) return;
 
-  container.innerHTML = CLIPART_CATEGORIES.map(cat => {
-    const isActive = state.studio.clipartCategory === cat.id;
+  const categories = getClipartCategories();
+  container.innerHTML = categories.map(cat => {
+    const isActive = (state.studio.clipartCategory || "preset") === cat.id;
     return `
       <button type="button" onclick="selectClipartCategory('${cat.id}')"
         class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold whitespace-nowrap transition ${
-          isActive
-            ? "bg-slate-900 text-white"
-            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+          isActive ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
         }">
         ${cat.label}
       </button>
@@ -365,13 +433,7 @@ function setClipartColor(hexColor) {
 
   const activeSideObj = state.studio[state.studio.activeSide];
   if (activeSideObj.clipart) {
-    const updatedSrc = buildResolvedClipartSrc(activeSideObj.clipart, hexColor);
-    if (updatedSrc !== activeSideObj.clipart.resolvedSrc) {
-      loadClipartImageOntoSide(state.studio.activeSide, {
-        ...activeSideObj.clipart,
-        resolvedSrc: updatedSrc
-      });
-    }
+    loadClipartImageOntoSide(state.studio.activeSide, activeSideObj.clipart, hexColor);
   }
 
   renderClipartGrid();
@@ -381,22 +443,24 @@ function selectClipartCategory(catId) {
   state.studio.clipartCategory = catId;
   renderClipartCategoryPills();
 
-  const cat = CLIPART_CATEGORIES.find(c => c.id === catId);
+  const categories = getClipartCategories();
+  const cat = categories.find(c => c.id === catId);
   const searchInput = document.getElementById("clipartSearchInput");
   const clearBtn = document.getElementById("clearClipartSearchBtn");
   const statusEl = document.getElementById("clipartSearchStatus");
+  const builtins = getBuiltinCliparts();
 
   if (!cat || cat.id === "preset") {
     if (searchInput) searchInput.value = "";
     if (clearBtn) clearBtn.classList.add("hidden");
-    state.studio.clipartResults = [...CLIPART_ITEMS];
-    if (statusEl) statusEl.textContent = `Menampilkan ${CLIPART_ITEMS.length} clip art vektor bawaan siap cetak`;
+    state.studio.clipartResults = [...builtins];
+    if (statusEl) statusEl.textContent = `Menampilkan ${builtins.length} clip art vektor bawaan siap cetak`;
     renderClipartGrid();
     return;
   }
 
   const localMatches = cat.localGroup
-    ? CLIPART_ITEMS.filter(item => item.group === cat.localGroup)
+    ? builtins.filter(item => item.group === cat.localGroup)
     : [];
 
   if (searchInput) searchInput.value = cat.query;
@@ -441,15 +505,13 @@ async function searchVectorClipart(rawQuery, localFallbackItems = [], categoryDi
   `;
 
   try {
-    // Filter hanya set vektor siluet bersih (menghindari emoji kompleks & rate-limit 30+ request gambar)
     const allowedPrefixes = "mdi,tabler,ph,ri,bi,fa6-solid";
     const searchUrl = `https://api.iconify.design/search?query=${encodeURIComponent(englishQuery)}&limit=36&prefixes=${allowedPrefixes}`;
     const res = await fetch(searchUrl);
-    if (!res.ok) throw new Error("API pencarian tidak merespons");
+    if (!res.ok) throw new Error("API tidak merespons");
     const data = await res.json();
     const icons = Array.isArray(data.icons) ? data.icons : [];
 
-    // Kelompokkan ikon per koleksi (prefix) agar cukup 1 request JSON per koleksi
     const groupedByPrefix = {};
     icons.forEach(fullName => {
       const parts = fullName.split(":");
@@ -493,9 +555,9 @@ async function searchVectorClipart(rawQuery, localFallbackItems = [], categoryDi
     await Promise.all(fetchJobs);
 
     const mergedResults = [...localFallbackItems, ...onlineItems];
-
     if (mergedResults.length === 0) {
-      state.studio.clipartResults = [...CLIPART_ITEMS];
+      const builtins = getBuiltinCliparts();
+      state.studio.clipartResults = [...builtins];
       if (statusEl) statusEl.textContent = `Tidak ditemukan ikon untuk "${rawQuery}". Menampilkan stok bawaan.`;
       renderClipartGrid();
       return;
@@ -507,7 +569,8 @@ async function searchVectorClipart(rawQuery, localFallbackItems = [], categoryDi
     }
     renderClipartGrid();
   } catch (err) {
-    const fallbackList = localFallbackItems.length > 0 ? localFallbackItems : [...CLIPART_ITEMS];
+    const builtins = getBuiltinCliparts();
+    const fallbackList = localFallbackItems.length > 0 ? localFallbackItems : [...builtins];
     state.studio.clipartResults = fallbackList;
     if (statusEl) {
       statusEl.textContent = `Mode offline: menampilkan ${fallbackList.length} clip art vektor bawaan.`;
@@ -521,14 +584,14 @@ function renderClipartGrid() {
   if (!grid) return;
 
   if (!state.studio.clipartResults || state.studio.clipartResults.length === 0) {
-    state.studio.clipartResults = [...CLIPART_ITEMS];
+    state.studio.clipartResults = [...getBuiltinCliparts()];
   }
 
   const isWhiteIconMode = state.studio.clipartColor === "#FFFFFF";
 
   grid.innerHTML = state.studio.clipartResults.map((item, idx) => {
-    const resolvedSrc = buildResolvedClipartSrc(item);
-    const hasWhiteDefault = !state.studio.clipartColor && item.defaultColor === "#FFFFFF";
+    const { effectiveColor, viewBox, coloredBody } = buildClipartSvgMarkup(item);
+    const hasWhiteDefault = !state.studio.clipartColor && effectiveColor.toUpperCase() === "#FFFFFF";
     const useDarkTile = isWhiteIconMode || hasWhiteDefault;
 
     return `
@@ -536,28 +599,43 @@ function renderClipartGrid() {
         class="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200 hover:border-brand-600 ${
           useDarkTile ? "bg-slate-800 hover:bg-slate-700" : "bg-white hover:bg-brand-50/50"
         } transition">
-        <img src="${resolvedSrc}" alt="${item.label}" onerror="this.closest('button')?.remove()" class="w-8 h-8 object-contain mb-1 pointer-events-none" />
+        <svg viewBox="${viewBox}" fill="${effectiveColor}" color="${effectiveColor}" class="w-8 h-8 mb-1 pointer-events-none">${coloredBody}</svg>
         <span class="text-[9px] font-bold ${useDarkTile ? "text-slate-100" : "text-slate-700"} truncate w-full text-center capitalize">${item.label}</span>
       </button>
     `;
   }).join("");
 }
 
-function loadClipartImageOntoSide(side, clipartObj) {
-  if (!clipartObj.resolvedSrc) return;
+function loadClipartImageOntoSide(side, clipartObj, overrideColor = null) {
+  const { svgString } = buildClipartSvgMarkup(clipartObj, overrideColor);
+  const base64Url = svgStringToBase64DataUrl(svgString);
 
   const img = new Image();
   img.onload = () => {
-    clipartObj.img = img;
-    state.studio[side].clipart = clipartObj;
+    state.studio[side].clipart = {
+      ...clipartObj,
+      img
+    };
     updateStudioStatusUI();
     refreshLayerDrawerList();
     renderTshirtCanvas(true);
   };
   img.onerror = () => {
-    alert("Ikon ini tidak dapat dirender. Silakan pilih ikon lainnya.");
+    const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    const blobUrl = URL.createObjectURL(blob);
+    const fallbackImg = new Image();
+    fallbackImg.onload = () => {
+      state.studio[side].clipart = {
+        ...clipartObj,
+        img: fallbackImg
+      };
+      updateStudioStatusUI();
+      refreshLayerDrawerList();
+      renderTshirtCanvas(true);
+    };
+    fallbackImg.src = blobUrl;
   };
-  img.src = clipartObj.resolvedSrc;
+  img.src = base64Url;
 }
 
 function selectStudioClipart(resultIndex) {
@@ -565,15 +643,7 @@ function selectStudioClipart(resultIndex) {
   if (!item) return;
 
   snapshotStudioHistory();
-  const activeSide = state.studio.activeSide;
-  const resolvedSrc = buildResolvedClipartSrc(item);
-  const clipartPayload = {
-    ...item,
-    resolvedSrc,
-    img: null
-  };
-
-  loadClipartImageOntoSide(activeSide, clipartPayload);
+  loadClipartImageOntoSide(state.studio.activeSide, { ...item });
 }
 
 function triggerStudioImageUpload() {

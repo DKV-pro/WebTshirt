@@ -229,7 +229,7 @@ function openStudioDrawer(tabName) {
   const titles = {
     produk: "Pilih Model Kaos, Warna & Foto Real",
     teks: "Tambahkan / Edit Teks Sablon",
-    clipart: "Clip Art PNG/SVG & Ribuan Ikon Vektor",
+    clipart: "Clip Art Vektor & Ribuan Ikon Gratis",
     layer: "Kelola Layer & Ukuran Cetak"
   };
   document.getElementById("studioDrawerTitle").textContent = titles[tabName] || "Alat Desain";
@@ -298,19 +298,33 @@ function renderStudioPresetButtons() {
 }
 
 // =========================================================
-// CLIP ART PNG/SVG LOKAL + PENCARIAN RIBUAN IKON VEKTOR GRATIS
+// CLIP ART VEKTOR OFFLINE/INSTAN + BATCH JSON ICONIFY
 // =========================================================
 function buildResolvedClipartSrc(item, overrideColor = null) {
-  if (!item || !item.src) return "";
+  if (!item) return "";
   const chosenColor = overrideColor !== null ? overrideColor : state.studio.clipartColor;
 
-  if (item.src.startsWith("https://api.iconify.design/")) {
-    const baseUrl = item.src.split("?")[0];
-    const effectiveColor = chosenColor || item.defaultColor || "";
-    const colorParam = effectiveColor ? `&color=${encodeURIComponent(effectiveColor)}` : "";
-    return `${baseUrl}?width=256&height=256${colorParam}`;
+  if (item.svgBody) {
+    const effectiveColor = chosenColor || item.defaultColor || "#111827";
+    const viewBox = item.viewBox || "0 0 24 24";
+    const coloredBody = item.svgBody.replace(/currentColor/gi, effectiveColor);
+    const svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="256" height="256" fill="${effectiveColor}" color="${effectiveColor}">${coloredBody}</svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgString)}`;
   }
-  return item.src;
+
+  return item.src || "";
+}
+
+function normalizeClipartSearchQuery(rawQuery) {
+  const cleaned = rawQuery.trim().toLowerCase();
+  if (!cleaned) return "";
+
+  if (CLIPART_ID_TO_EN[cleaned]) {
+    return CLIPART_ID_TO_EN[cleaned];
+  }
+
+  const firstWord = cleaned.split(/\s+/)[0];
+  return CLIPART_ID_TO_EN[firstWord] || firstWord;
 }
 
 function renderClipartCategoryPills() {
@@ -350,7 +364,7 @@ function setClipartColor(hexColor) {
   });
 
   const activeSideObj = state.studio[state.studio.activeSide];
-  if (activeSideObj.clipart && activeSideObj.clipart.src) {
+  if (activeSideObj.clipart) {
     const updatedSrc = buildResolvedClipartSrc(activeSideObj.clipart, hexColor);
     if (updatedSrc !== activeSideObj.clipart.resolvedSrc) {
       loadClipartImageOntoSide(state.studio.activeSide, {
@@ -370,20 +384,24 @@ function selectClipartCategory(catId) {
   const cat = CLIPART_CATEGORIES.find(c => c.id === catId);
   const searchInput = document.getElementById("clipartSearchInput");
   const clearBtn = document.getElementById("clearClipartSearchBtn");
+  const statusEl = document.getElementById("clipartSearchStatus");
 
   if (!cat || cat.id === "preset") {
     if (searchInput) searchInput.value = "";
     if (clearBtn) clearBtn.classList.add("hidden");
     state.studio.clipartResults = [...CLIPART_ITEMS];
-    const statusEl = document.getElementById("clipartSearchStatus");
-    if (statusEl) statusEl.textContent = `Menampilkan ${CLIPART_ITEMS.length} stok pilihan PNG/SVG bawaan`;
+    if (statusEl) statusEl.textContent = `Menampilkan ${CLIPART_ITEMS.length} clip art vektor bawaan siap cetak`;
     renderClipartGrid();
     return;
   }
 
+  const localMatches = cat.localGroup
+    ? CLIPART_ITEMS.filter(item => item.group === cat.localGroup)
+    : [];
+
   if (searchInput) searchInput.value = cat.query;
   if (clearBtn) clearBtn.classList.remove("hidden");
-  searchVectorClipart(cat.query);
+  searchVectorClipart(cat.query, localMatches, cat.label);
 }
 
 function triggerClipartSearch() {
@@ -406,52 +424,94 @@ function resetClipartSearch() {
   selectClipartCategory("preset");
 }
 
-async function searchVectorClipart(query) {
+async function searchVectorClipart(rawQuery, localFallbackItems = [], categoryDisplayName = "") {
   const grid = document.getElementById("studioClipartGrid");
   const statusEl = document.getElementById("clipartSearchStatus");
   if (!grid) return;
 
-  if (statusEl) statusEl.textContent = `Mencari ikon vektor "${query}"...`;
+  const englishQuery = normalizeClipartSearchQuery(rawQuery);
+  const labelText = categoryDisplayName || rawQuery;
+
+  if (statusEl) statusEl.textContent = `Memuat clip art "${labelText}"...`;
   grid.innerHTML = `
     <div class="col-span-4 py-6 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
       <div class="w-5 h-5 border-2 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
-      <span>Memuat ribuan ikon vektor gratis...</span>
+      <span>Memuat ikon vektor "${labelText}"...</span>
     </div>
   `;
 
   try {
-    const url = `https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=36`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("Gagal mengambil data ikon");
+    // Filter hanya set vektor siluet bersih (menghindari emoji kompleks & rate-limit 30+ request gambar)
+    const allowedPrefixes = "mdi,tabler,ph,ri,bi,fa6-solid";
+    const searchUrl = `https://api.iconify.design/search?query=${encodeURIComponent(englishQuery)}&limit=36&prefixes=${allowedPrefixes}`;
+    const res = await fetch(searchUrl);
+    if (!res.ok) throw new Error("API pencarian tidak merespons");
     const data = await res.json();
     const icons = Array.isArray(data.icons) ? data.icons : [];
 
-    if (icons.length === 0) {
-      state.studio.clipartResults = [];
-      if (statusEl) statusEl.textContent = `Tidak ditemukan ikon untuk "${query}". Coba kata kunci bahasa Inggris (misal: eagle, tiger, ball).`;
-      grid.innerHTML = `<p class="col-span-4 text-center text-xs text-slate-400 py-5">Tidak ada hasil untuk "${query}".</p>`;
+    // Kelompokkan ikon per koleksi (prefix) agar cukup 1 request JSON per koleksi
+    const groupedByPrefix = {};
+    icons.forEach(fullName => {
+      const parts = fullName.split(":");
+      if (parts.length !== 2) return;
+      const [prefix, iconName] = parts;
+      if (!groupedByPrefix[prefix]) groupedByPrefix[prefix] = [];
+      groupedByPrefix[prefix].push(iconName);
+    });
+
+    const onlineItems = [];
+    const fetchJobs = Object.entries(groupedByPrefix).map(async ([prefix, names]) => {
+      const batchUrl = `https://api.iconify.design/${prefix}.json?icons=${encodeURIComponent(names.join(","))}`;
+      const batchRes = await fetch(batchUrl);
+      if (!batchRes.ok) return;
+      const batchData = await batchRes.json();
+
+      const defaultW = batchData.width || 24;
+      const defaultH = batchData.height || 24;
+      const defaultLeft = batchData.left || 0;
+      const defaultTop = batchData.top || 0;
+
+      names.forEach(name => {
+        const iconDef = batchData.icons && batchData.icons[name];
+        if (!iconDef || !iconDef.body) return;
+
+        const left = iconDef.left !== undefined ? iconDef.left : defaultLeft;
+        const top = iconDef.top !== undefined ? iconDef.top : defaultTop;
+        const width = iconDef.width || defaultW;
+        const height = iconDef.height || defaultH;
+
+        onlineItems.push({
+          id: `iconify-${prefix}-${name}`,
+          label: name.replace(/[-_]+/g, " "),
+          defaultColor: "#111827",
+          viewBox: `${left} ${top} ${width} ${height}`,
+          svgBody: iconDef.body
+        });
+      });
+    });
+
+    await Promise.all(fetchJobs);
+
+    const mergedResults = [...localFallbackItems, ...onlineItems];
+
+    if (mergedResults.length === 0) {
+      state.studio.clipartResults = [...CLIPART_ITEMS];
+      if (statusEl) statusEl.textContent = `Tidak ditemukan ikon untuk "${rawQuery}". Menampilkan stok bawaan.`;
+      renderClipartGrid();
       return;
     }
 
-    state.studio.clipartResults = icons.map(iconFullName => {
-      const [prefix, iconName] = iconFullName.split(":");
-      const readableLabel = (iconName || iconFullName).replace(/[-_]+/g, " ");
-      return {
-        id: `iconify-${iconFullName}`,
-        label: readableLabel,
-        tintable: true,
-        defaultColor: "#111827",
-        src: `https://api.iconify.design/${prefix}/${iconName}.svg?width=256&height=256`
-      };
-    });
-
+    state.studio.clipartResults = mergedResults;
     if (statusEl) {
-      statusEl.textContent = `Ditemukan ${state.studio.clipartResults.length} ikon vektor untuk "${query}"`;
+      statusEl.textContent = `Menampilkan ${mergedResults.length} clip art untuk "${labelText}"`;
     }
     renderClipartGrid();
   } catch (err) {
-    if (statusEl) statusEl.textContent = "Offline / gagal terhubung ke pencarian online. Menampilkan stok bawaan.";
-    state.studio.clipartResults = [...CLIPART_ITEMS];
+    const fallbackList = localFallbackItems.length > 0 ? localFallbackItems : [...CLIPART_ITEMS];
+    state.studio.clipartResults = fallbackList;
+    if (statusEl) {
+      statusEl.textContent = `Mode offline: menampilkan ${fallbackList.length} clip art vektor bawaan.`;
+    }
     renderClipartGrid();
   }
 }
@@ -464,37 +524,29 @@ function renderClipartGrid() {
     state.studio.clipartResults = [...CLIPART_ITEMS];
   }
 
-  const isDarkPreviewBg = state.studio.clipartColor === "#FFFFFF";
+  const isWhiteIconMode = state.studio.clipartColor === "#FFFFFF";
 
   grid.innerHTML = state.studio.clipartResults.map((item, idx) => {
     const resolvedSrc = buildResolvedClipartSrc(item);
+    const hasWhiteDefault = !state.studio.clipartColor && item.defaultColor === "#FFFFFF";
+    const useDarkTile = isWhiteIconMode || hasWhiteDefault;
+
     return `
       <button type="button" onclick="selectStudioClipart(${idx})" title="${item.label}"
         class="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200 hover:border-brand-600 ${
-          isDarkPreviewBg ? "bg-slate-800 hover:bg-slate-700" : "bg-white hover:bg-brand-50/50"
+          useDarkTile ? "bg-slate-800 hover:bg-slate-700" : "bg-white hover:bg-brand-50/50"
         } transition">
-        ${
-          resolvedSrc
-            ? `<img src="${resolvedSrc}" alt="${item.label}" loading="lazy" class="w-8 h-8 object-contain mb-1 pointer-events-none" />`
-            : `<span class="text-2xl leading-none mb-1" style="color:${item.color || "#111827"};">${item.emoji || "★"}</span>`
-        }
-        <span class="text-[9px] font-bold ${isDarkPreviewBg ? "text-slate-100" : "text-slate-700"} truncate w-full text-center capitalize">${item.label}</span>
+        <img src="${resolvedSrc}" alt="${item.label}" onerror="this.closest('button')?.remove()" class="w-8 h-8 object-contain mb-1 pointer-events-none" />
+        <span class="text-[9px] font-bold ${useDarkTile ? "text-slate-100" : "text-slate-700"} truncate w-full text-center capitalize">${item.label}</span>
       </button>
     `;
   }).join("");
 }
 
 function loadClipartImageOntoSide(side, clipartObj) {
-  if (!clipartObj.resolvedSrc) {
-    state.studio[side].clipart = clipartObj;
-    updateStudioStatusUI();
-    refreshLayerDrawerList();
-    renderTshirtCanvas(true);
-    return;
-  }
+  if (!clipartObj.resolvedSrc) return;
 
   const img = new Image();
-  img.crossOrigin = "anonymous";
   img.onload = () => {
     clipartObj.img = img;
     state.studio[side].clipart = clipartObj;
@@ -503,7 +555,7 @@ function loadClipartImageOntoSide(side, clipartObj) {
     renderTshirtCanvas(true);
   };
   img.onerror = () => {
-    alert("Gagal memuat gambar clip art tersebut. Silakan pilih ikon lain.");
+    alert("Ikon ini tidak dapat dirender. Silakan pilih ikon lainnya.");
   };
   img.src = clipartObj.resolvedSrc;
 }

@@ -1,8 +1,16 @@
 // =========================================================
-// PENGENDALI UTAMA: INISIALISASI, KATALOG, ROUTING & MODAL
+// PENGENDALI UTAMA: INISIALISASI, HERO CITITEX, KATALOG, ROUTING & MODAL
 // =========================================================
+const heroPreviewImages = {
+  short: null,
+  long: null
+};
+
+const catalogCardColorSelection = {};
+
 document.addEventListener("DOMContentLoaded", () => {
   preloadLocalRealMockupPhotos();
+  initHeroCititexShowcase();
   renderCatalogGrid("all");
   renderStudioProductSelectors();
   renderClipartGrid();
@@ -32,17 +40,182 @@ function hideMobileMenu() {
 }
 
 // =========================================================
-// KATALOG PRODUK (PILIHAN PESAN LANGSUNG ATAU DESAIN)
+// HERO INTERACTIVE CITITEX SHOWCASE (LIVE WARNA & MODEL LENGAN)
+// =========================================================
+function initHeroCititexShowcase() {
+  ["short", "long"].forEach(sleeveType => {
+    const src = REAL_MOCKUP_ASSET_PATHS[sleeveType].front;
+    const img = new Image();
+    img.onload = () => {
+      heroPreviewImages[sleeveType] = img;
+      renderHeroCititexCanvas();
+    };
+    img.onerror = () => {
+      const fallbackSrc = src.replace("./assets/", "./");
+      const fb = new Image();
+      fb.onload = () => {
+        heroPreviewImages[sleeveType] = fb;
+        renderHeroCititexCanvas();
+      };
+      fb.onerror = () => {};
+      fb.src = fallbackSrc;
+    };
+    img.src = src;
+  });
+
+  renderHeroColorSwatches();
+  syncHeroShowcaseUI();
+  renderHeroCititexCanvas();
+}
+
+function renderHeroColorSwatches() {
+  const container = document.getElementById("heroColorSwatches");
+  if (!container) return;
+
+  container.innerHTML = TSHIRT_COLORS.map(c => {
+    const isSelected = c.name === state.selectedColor;
+    return `
+      <button
+        type="button"
+        onclick="selectHeroPreviewColor('${c.name}', '${c.hex}')"
+        title="${c.name}"
+        aria-label="Pilih warna ${c.name}"
+        data-hero-color="${c.name}"
+        class="hero-swatch-btn cititex-swatch-dot w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 ${
+          isSelected ? "ring-2 ring-offset-2 ring-slate-900 scale-110" : "opacity-90 hover:opacity-100"
+        }"
+        style="background-color:${c.hex}; border: 1.5px solid ${c.border};">
+      </button>
+    `;
+  }).join("");
+}
+
+function selectHeroPreviewColor(colorName, hexCode) {
+  selectColor(colorName, hexCode);
+  syncHeroShowcaseUI();
+  renderHeroCititexCanvas();
+}
+
+function setHeroPreviewSleeve(sleeveType) {
+  setStudioSleeve(sleeveType);
+  syncHeroShowcaseUI();
+  renderHeroCititexCanvas();
+}
+
+function syncHeroShowcaseUI() {
+  const activeColorEl = document.getElementById("heroActiveColorName");
+  if (activeColorEl) activeColorEl.textContent = state.selectedColor;
+
+  const activeSleeveEl = document.getElementById("heroActiveSleeveLabel");
+  if (activeSleeveEl) {
+    activeSleeveEl.textContent = state.studio.sleeve === "long" ? "Lengan Panjang" : "Lengan Pendek";
+  }
+
+  const shortBtn = document.getElementById("heroSleeveShortBtn");
+  const longBtn = document.getElementById("heroSleeveLongBtn");
+  if (shortBtn && longBtn) {
+    const isShort = state.studio.sleeve === "short";
+    shortBtn.className = isShort
+      ? "px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white shadow-2xs transition"
+      : "px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
+    longBtn.className = !isShort
+      ? "px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white shadow-2xs transition"
+      : "px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
+  }
+
+  document.querySelectorAll(".hero-swatch-btn").forEach(btn => {
+    const isMatch = btn.getAttribute("data-hero-color") === state.selectedColor;
+    btn.classList.toggle("ring-2", isMatch);
+    btn.classList.toggle("ring-offset-2", isMatch);
+    btn.classList.toggle("ring-slate-900", isMatch);
+    btn.classList.toggle("scale-110", isMatch);
+  });
+}
+
+function renderHeroCititexCanvas() {
+  const canvas = document.getElementById("heroPreviewCanvas");
+  const fallbackImg = document.getElementById("heroFallbackImg");
+  if (!canvas) return;
+
+  const sleeveType = state.studio.sleeve || "short";
+  const photo =
+    heroPreviewImages[sleeveType] ||
+    (state.studio.front && state.studio.front.realPhotos[sleeveType].img);
+
+  if (!photo) {
+    canvas.classList.add("hidden");
+    if (fallbackImg) fallbackImg.classList.remove("hidden");
+    return;
+  }
+
+  canvas.classList.remove("hidden");
+  if (fallbackImg) fallbackImg.classList.add("hidden");
+
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const shirtHex = state.selectedColorHex || "#C9735B";
+  const darkShirt = typeof isColorDark === "function" ? isColorDark(shirtHex) : false;
+
+  const pad = 26;
+  const maxBox = W - pad * 2;
+  const ratio = Math.min(maxBox / (photo.naturalWidth || 1), maxBox / (photo.naturalHeight || 1));
+  const drawW = photo.naturalWidth * ratio;
+  const drawH = photo.naturalHeight * ratio;
+  const drawX = (W - drawW) / 2;
+  const drawY = (H - drawH) / 2;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.drawImage(photo, drawX, drawY, drawW, drawH);
+
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.fillStyle = shirtHex;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.globalCompositeOperation = "multiply";
+  ctx.globalAlpha = darkShirt ? 0.80 : 1.0;
+  ctx.drawImage(photo, drawX, drawY, drawW, drawH);
+
+  if (darkShirt) {
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = 0.14;
+    ctx.drawImage(photo, drawX, drawY, drawW, drawH);
+  }
+  ctx.restore();
+}
+
+// =========================================================
+// KATALOG PRODUK ALA CITITEX (SWATCH WARNA + PESAN LANGSUNG / DESAIN)
 // =========================================================
 function filterCatalog(category) {
   state.activeCatalogFilter = category;
   document.querySelectorAll(".catalog-filter-btn").forEach(btn => {
     const isActive = btn.getAttribute("data-filter") === category;
     btn.className = isActive
-      ? "catalog-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white whitespace-nowrap transition"
-      : "catalog-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-brand-500 whitespace-nowrap transition";
+      ? "catalog-filter-btn px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap transition shadow-2xs"
+      : "catalog-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-slate-400 hover:text-slate-900 whitespace-nowrap transition";
   });
   renderCatalogGrid(category);
+}
+
+function selectCatalogCardColor(productId, colorName, colorHex, evt) {
+  if (evt) evt.stopPropagation();
+  catalogCardColorSelection[productId] = { name: colorName, hex: colorHex };
+
+  const labelEl = document.getElementById(`cardColorName_${productId}`);
+  if (labelEl) labelEl.textContent = colorName;
+
+  const pillDotEl = document.getElementById(`cardColorDot_${productId}`);
+  if (pillDotEl) pillDotEl.style.backgroundColor = colorHex;
+
+  document.querySelectorAll(`.card-swatch-${productId}`).forEach(btn => {
+    const isMatch = btn.getAttribute("data-swatch-name") === colorName;
+    btn.classList.toggle("ring-2", isMatch);
+    btn.classList.toggle("ring-offset-1", isMatch);
+    btn.classList.toggle("ring-slate-900", isMatch);
+    btn.classList.toggle("scale-110", isMatch);
+  });
 }
 
 function renderCatalogGrid(category) {
@@ -51,54 +224,112 @@ function renderCatalogGrid(category) {
     ? CATALOG_PRODUCTS
     : CATALOG_PRODUCTS.filter(p => p.category === category);
 
-  grid.innerHTML = items.map(item => `
-    <article class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col group">
-      <div class="relative aspect-[4/5] bg-slate-100 overflow-hidden">
-        <img
-          src="${item.image}"
-          alt="${item.title}"
-          loading="lazy"
-          onerror="this.src='https://placehold.co/800x1000/e2e8f0/475569?text=Kaos+Sablon+DTF'"
-          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-        />
-        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200/80 text-[10px] sm:text-xs font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full max-w-[calc(100%-1.25rem)] truncate shadow-2xs">
-          ${item.badge}
-        </span>
-      </div>
+  const quickSwatches = TSHIRT_COLORS.slice(0, 6);
 
-      <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-3 sm:gap-4">
-        <div>
-          <h3 class="font-bold text-slate-900 text-xs sm:text-base lg:text-lg leading-snug line-clamp-1">${item.title}</h3>
-          <p class="text-[11px] sm:text-xs text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2">${item.description}</p>
+  grid.innerHTML = items.map(item => {
+    const chosen = catalogCardColorSelection[item.id] || {
+      name: item.defaultColor,
+      hex: item.defaultColorHex
+    };
+    const sleeveTag = item.sleeve === "long" ? "Lengan Panjang" : "Lengan Pendek";
+
+    const swatchDotsHtml = quickSwatches.map(sw => {
+      const isSelected = sw.name === chosen.name;
+      return `
+        <button
+          type="button"
+          onclick="selectCatalogCardColor('${item.id}', '${sw.name}', '${sw.hex}', event)"
+          data-swatch-name="${sw.name}"
+          title="${sw.name}"
+          aria-label="Warna ${sw.name}"
+          class="card-swatch-${item.id} cititex-swatch-dot w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full shrink-0 ${
+            isSelected ? "ring-2 ring-offset-1 ring-slate-900 scale-110" : "opacity-85 hover:opacity-100"
+          }"
+          style="background-color:${sw.hex}; border: 1px solid ${sw.border};">
+        </button>
+      `;
+    }).join("");
+
+    return `
+      <article class="cititex-product-card bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-lg hover:border-slate-300 flex flex-col group">
+        <div class="relative aspect-[4/5] bg-[#F4F5F7] overflow-hidden">
+          <img
+            src="${item.image}"
+            alt="${item.title}"
+            loading="lazy"
+            onerror="this.src='https://placehold.co/800x1000/e2e8f0/475569?text=Kaos+Sablon+DTF'"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+
+          <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200/80 text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1 rounded-full max-w-[calc(100%-3.5rem)] truncate shadow-2xs">
+            ${item.badge}
+          </span>
+
+          <button
+            type="button"
+            onclick="selectCatalogModel('${item.id}')"
+            title="Buka di Studio Desain 4 Sisi"
+            aria-label="Desain ${item.title} di Studio"
+            class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-8 h-8 rounded-full bg-white/95 hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-200/80 flex items-center justify-center shadow-2xs transition">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
+            <span class="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-slate-700 border border-slate-200/80 shadow-2xs truncate">
+              <span id="cardColorDot_${item.id}" class="w-2.5 h-2.5 rounded-full shrink-0 border border-slate-300" style="background-color:${chosen.hex};"></span>
+              <span id="cardColorName_${item.id}" class="truncate">${chosen.name}</span>
+            </span>
+            <span class="hidden sm:inline-block bg-slate-900/85 text-white px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap">
+              ${sleeveTag}
+            </span>
+          </div>
         </div>
 
-        <div class="pt-2.5 sm:pt-3 border-t border-slate-100 space-y-2.5">
-          <div>
-            <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Estimasi Harga</p>
-            <p class="text-xs sm:text-sm lg:text-base font-extrabold text-brand-700 truncate">${item.price}</p>
+        <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+              ${swatchDotsHtml}
+            </div>
+
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-xs sm:text-base leading-snug line-clamp-1">${item.title}</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">${item.description}</p>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onclick="selectCatalogDirectOrder('${item.id}')"
-              class="w-full inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
-              <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Pesan Langsung</span>
-            </button>
+          <div class="pt-2.5 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <div>
+                <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Mulai Dari</p>
+                <p class="text-xs sm:text-sm lg:text-base font-extrabold text-slate-900">${item.price.replace("Mulai ", "")}<span class="text-[10px] font-medium text-slate-400"> /pcs</span></p>
+              </div>
+              <span class="text-[10px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md border border-brand-200">
+                Min. 1 Pcs
+              </span>
+            </div>
 
-            <button
-              type="button"
-              onclick="selectCatalogModel('${item.id}')"
-              class="w-full inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
-              <i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Desain</span>
-            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onclick="selectCatalogDirectOrder('${item.id}')"
+                class="w-full inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
+                <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Pesan Langsung</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="selectCatalogModel('${item.id}')"
+                class="w-full inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white active:scale-[0.99] text-slate-800 font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Desain</span>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    </article>
-  `).join("");
+      </article>
+    `;
+  }).join("");
 
   lucide.createIcons();
 }
@@ -107,7 +338,12 @@ function selectCatalogDirectOrder(productId) {
   const product = CATALOG_PRODUCTS.find(p => p.id === productId);
   if (!product) return;
 
-  selectColor(product.defaultColor, product.defaultColorHex);
+  const chosen = catalogCardColorSelection[productId] || {
+    name: product.defaultColor,
+    hex: product.defaultColorHex
+  };
+
+  selectColor(chosen.name, chosen.hex);
   setStudioSleeve(product.sleeve || "short");
 
   const notesEl = document.getElementById("designNotes");
@@ -121,7 +357,19 @@ function selectCatalogDirectOrder(productId) {
 function selectCatalogModel(productId) {
   const product = CATALOG_PRODUCTS.find(p => p.id === productId);
   if (!product) return;
-  openDesignStudioPage({ product });
+
+  const chosen = catalogCardColorSelection[productId] || {
+    name: product.defaultColor,
+    hex: product.defaultColorHex
+  };
+
+  openDesignStudioPage({
+    product: {
+      ...product,
+      defaultColor: chosen.name,
+      defaultColorHex: chosen.hex
+    }
+  });
 }
 
 // =========================================================
@@ -173,6 +421,9 @@ function openStorefrontPage(targetSectionId = null, pushHash = true) {
   document.getElementById("designStudioView").classList.add("hidden");
   document.getElementById("orderPageView").classList.add("hidden");
   document.getElementById("storefrontView").classList.remove("hidden");
+
+  syncHeroShowcaseUI();
+  renderHeroCititexCanvas();
 
   if (pushHash) {
     const newUrl = targetSectionId ? `#${targetSectionId}` : window.location.pathname + window.location.search;

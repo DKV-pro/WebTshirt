@@ -1,390 +1,309 @@
 // =========================================================
-// KONSTANTA FALLBACK, STATE UTAMA, SLIDER KATALOG & ORDER WA
+// PENGENDALI UTAMA: INISIALISASI, KATALOG, ROUTING & MODAL
 // =========================================================
-const DEFAULT_HERO_SLIDES = [
-  {
-    image: "./assets/katalog-1.jpg",
-    badge: "KATALOG DTF",
-    title: "Kaos Cotton Combed 24s / 30s + Sablon DTF",
-    subtitle: "Geser untuk melihat contoh hasil cetak & pilihan model",
-    fallbackBg: "#064E3B"
-  },
-  {
-    image: "./assets/katalog-2.jpg",
-    badge: "BEST SELLER",
-    title: "Paket Kaos Komunitas, Event & Seragam",
-    subtitle: "Warna tajam, elastis, dan tahan cuci berkali-kali",
-    fallbackBg: "#1E293B"
-  },
-  {
-    image: "./assets/katalog-3.jpg",
-    badge: "CUSTOM SATUAN",
-    title: "Kaos Lengan Pendek & Lengan Panjang",
-    subtitle: "Bebas desain depan, belakang, hingga lengan kiri & kanan",
-    fallbackBg: "#312E81"
-  }
-];
+document.addEventListener("DOMContentLoaded", () => {
+  preloadLocalRealMockupPhotos();
+  renderCatalogGrid("all");
+  renderStudioProductSelectors();
+  renderClipartGrid();
+  renderOrderColorSwatches();
+  renderSizeMatrices();
+  setupPrintSideListeners();
+  setupStudioCanvasEvents();
+  setupDropzone();
+  setupCurrencyFormatters();
+  setupValidationAndSubmit();
+  setupMobileMenu();
+  setupRouting();
+  applyCanvasZoomTransform();
+  updateStudioStatusUI();
+  renderTshirtCanvas(true);
+  lucide.createIcons();
+});
 
-if (typeof SIDE_ORDER === "undefined") {
-  window.SIDE_ORDER = ["front", "back", "right", "left"];
-}
-if (typeof SIDE_LABELS === "undefined") {
-  window.SIDE_LABELS = {
-    front: "Depan",
-    back: "Belakang",
-    right: "Lengan Kanan",
-    left: "Lengan Kiri"
-  };
-}
-if (typeof ZOOM_STEPS === "undefined") {
-  window.ZOOM_STEPS = [0.85, 1.0, 1.25, 1.5, 1.85, 2.2];
-}
-if (typeof REAL_MOCKUP_ASSET_PATHS === "undefined") {
-  window.REAL_MOCKUP_ASSET_PATHS = {
-    short: {
-      front: "./assets/kaos-pendek-depan.png",
-      back: "./assets/kaos-pendek-belakang.png",
-      right: "./assets/kaos-pendek-kanan.png",
-      left: "./assets/kaos-pendek-kiri.png"
-    },
-    long: {
-      front: "./assets/kaos-panjang-depan.png",
-      back: "./assets/kaos-panjang-belakang.png",
-      right: "./assets/kaos-panjang-kanan.png",
-      left: "./assets/kaos-panjang-kiri.png"
-    }
-  };
-}
-if (typeof TSHIRT_COLORS === "undefined") {
-  window.TSHIRT_COLORS = [
-    { name: "Terracotta", hex: "#C9735B", border: "#9A4E39" },
-    { name: "Hitam Jet", hex: "#141414", border: "#000000" },
-    { name: "Putih Bersih", hex: "#F8FAFC", border: "#CBD5E1" },
-    { name: "Merah Maroon", hex: "#6B1D24", border: "#4A1116" },
-    { name: "Navy Dongker", hex: "#1B263B", border: "#0D1522" },
-    { name: "Hijau Botol", hex: "#14452F", border: "#0A291B" },
-    { name: "Emerald", hex: "#059669", border: "#047857" },
-    { name: "Kuning Mustard", hex: "#D97706", border: "#B45309" },
-    { name: "Abu Misty", hex: "#94A3B8", border: "#64748B" },
-    { name: "Biru Benhur", hex: "#1D4ED8", border: "#1E3A8A" }
-  ];
+function setupMobileMenu() {
+  const btn = document.getElementById("mobileMenuBtn");
+  const menu = document.getElementById("mobileMenu");
+  btn.addEventListener("click", () => menu.classList.toggle("hidden"));
 }
 
-function createEmptySideState(defaultY = 390, defaultScale = 50) {
-  return {
-    img: null,
-    imgDataUrl: null,
-    imgName: "",
-    text: "",
-    textFont: "'Montserrat', sans-serif",
-    textColor: "#FFFFFF",
-    clipart: null,
-    x: 450,
-    y: defaultY,
-    scale: defaultScale,
-    realPhotos: {
-      short: { img: null, label: "" },
-      long: { img: null, label: "" }
-    }
-  };
+function hideMobileMenu() {
+  document.getElementById("mobileMenu").classList.add("hidden");
 }
-
-const state = {
-  selectedColor: "Terracotta",
-  selectedColorHex: "#C9735B",
-  unitPrice: 65000,
-  studio: {
-    activeSide: "front",
-    sleeve: "short",
-    activeDrawer: null,
-    zoomStepIndex: 1,
-    panX: 0,
-    panY: 0,
-    isDragging: false,
-    isPanning: false,
-    dragOffsetX: 0,
-    dragOffsetY: 0,
-    panStartX: 0,
-    panStartY: 0,
-    pinchStartDist: 0,
-    pinchStartZoom: 1,
-    clipartColor: "",
-    clipartCategory: "preset",
-    clipartResults: [],
-    history: [],
-    front: createEmptySideState(390, 50),
-    back: createEmptySideState(400, 58),
-    right: createEmptySideState(325, 38),
-    left: createEmptySideState(325, 38)
-  }
-};
-
-// Offscreen Buffer Canvas & Tekstur Katun untuk Studio
-const bufferCanvas = document.createElement("canvas");
-bufferCanvas.width = 900;
-bufferCanvas.height = 900;
-const bufferCtx = bufferCanvas.getContext("2d");
-
-const cottonTexturePattern = (() => {
-  const tex = document.createElement("canvas");
-  tex.width = 12;
-  tex.height = 12;
-  const tctx = tex.getContext("2d");
-  tctx.fillStyle = "rgba(255,255,255,0.03)";
-  tctx.fillRect(0, 0, 6, 6);
-  tctx.fillStyle = "rgba(0,0,0,0.03)";
-  tctx.fillRect(6, 6, 6, 6);
-  return bufferCtx.createPattern(tex, "repeat");
-})();
 
 // =========================================================
-// HERO FULL-SCREEN SLIDER (TOUCH SWIPE + TOMBOL SAMPING)
+// KATALOG PRODUK (PILIHAN PESAN LANGSUNG ATAU DESAIN)
 // =========================================================
-let currentHeroSlideIndex = 0;
-let heroAutoSlideTimer = null;
-
-function getHeroSlidesList() {
-  if (typeof HERO_CATALOG_SLIDES !== "undefined" && Array.isArray(HERO_CATALOG_SLIDES) && HERO_CATALOG_SLIDES.length > 0) {
-    return HERO_CATALOG_SLIDES;
-  }
-  return DEFAULT_HERO_SLIDES;
+function filterCatalog(category) {
+  state.activeCatalogFilter = category;
+  document.querySelectorAll(".catalog-filter-btn").forEach(btn => {
+    const isActive = btn.getAttribute("data-filter") === category;
+    btn.className = isActive
+      ? "catalog-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white whitespace-nowrap transition"
+      : "catalog-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-brand-500 whitespace-nowrap transition";
+  });
+  renderCatalogGrid(category);
 }
 
-function buildHeroFallbackSvg(slide) {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${slide.fallbackBg || "#064E3B"}"/>
-          <stop offset="100%" stop-color="#0F172A"/>
-        </linearGradient>
-      </defs>
-      <rect width="1200" height="800" fill="url(#g)"/>
-      <path d="M470 190 C520 230 680 230 730 190 L880 270 L820 390 L740 355 L740 640 L460 640 L460 355 L380 390 L320 270 Z" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="3"/>
-      <text x="600" y="425" fill="rgba(255,255,255,0.65)" font-family="sans-serif" font-size="24" font-weight="bold" text-anchor="middle">KATALOG PRODUK (${slide.image.replace("./", "")})</text>
-    </svg>
-  `;
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-}
+function renderCatalogGrid(category) {
+  const grid = document.getElementById("catalogGrid");
+  const items = category === "all"
+    ? CATALOG_PRODUCTS
+    : CATALOG_PRODUCTS.filter(p => p.category === category);
 
-function initHeroCatalogSlider() {
-  const track = document.getElementById("heroCatalogTrack");
-  const dotsContainer = document.getElementById("heroCatalogDots");
-  if (!track || !dotsContainer) return;
-
-  const slides = getHeroSlidesList();
-
-  track.innerHTML = slides.map((slide) => {
-    const fallbackSrc = buildHeroFallbackSvg(slide);
-    return `
-      <div class="relative w-full h-full shrink-0 snap-center overflow-hidden">
+  grid.innerHTML = items.map(item => `
+    <article class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col group">
+      <div class="relative aspect-[4/5] bg-slate-100 overflow-hidden">
         <img
-          src="${slide.image}"
-          alt="${slide.title}"
-          onerror="this.onerror=null; this.src='${fallbackSrc}';"
-          class="w-full h-full object-cover object-center pointer-events-none"
+          src="${item.image}"
+          alt="${item.title}"
+          loading="lazy"
+          onerror="this.src='https://placehold.co/800x1000/e2e8f0/475569?text=Kaos+Sablon+DTF'"
+          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none"></div>
-        <div class="absolute bottom-10 inset-x-4 md:inset-x-10 flex items-end justify-between gap-3 pointer-events-none">
-          <div class="max-w-xl">
-            <span class="inline-block px-2 py-0.5 mb-1.5 rounded bg-brand-600 text-white text-[10px] font-extrabold tracking-wider uppercase">
-              ${slide.badge}
-            </span>
-            <h2 class="text-white text-base md:text-2xl font-extrabold leading-snug drop-shadow">
-              ${slide.title}
-            </h2>
-            <p class="text-white/80 text-xs md:text-sm mt-0.5 line-clamp-1">
-              ${slide.subtitle}
-            </p>
+        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200/80 text-[10px] sm:text-xs font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full max-w-[calc(100%-1.25rem)] truncate shadow-2xs">
+          ${item.badge}
+        </span>
+      </div>
+
+      <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-3 sm:gap-4">
+        <div>
+          <h3 class="font-bold text-slate-900 text-xs sm:text-base lg:text-lg leading-snug line-clamp-1">${item.title}</h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 mt-1 sm:mt-1.5 leading-relaxed line-clamp-2">${item.description}</p>
+        </div>
+
+        <div class="pt-2.5 sm:pt-3 border-t border-slate-100 space-y-2.5">
+          <div>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Estimasi Harga</p>
+            <p class="text-xs sm:text-sm lg:text-base font-extrabold text-brand-700 truncate">${item.price}</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onclick="selectCatalogDirectOrder('${item.id}')"
+              class="w-full inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
+              <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Pesan Langsung</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="selectCatalogModel('${item.id}')"
+              class="w-full inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
+              <i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Desain</span>
+            </button>
           </div>
         </div>
       </div>
-    `;
-  }).join("");
-
-  dotsContainer.innerHTML = slides.map((_, idx) => `
-    <button type="button" onclick="goToHeroSlide(${idx})" aria-label="Ke slide ${idx + 1}"
-      class="hero-dot h-1.5 rounded-full transition-all ${idx === 0 ? "w-5 bg-white" : "w-1.5 bg-white/50"}">
-    </button>
+    </article>
   `).join("");
 
-  track.addEventListener("scroll", () => {
-    const slideWidth = track.clientWidth || 1;
-    const newIndex = Math.round(track.scrollLeft / slideWidth);
-    if (newIndex !== currentHeroSlideIndex && newIndex >= 0 && newIndex < slides.length) {
-      currentHeroSlideIndex = newIndex;
-      updateHeroDotsUI();
-    }
-  }, { passive: true });
-
-  track.addEventListener("touchstart", stopHeroAutoSlide, { passive: true });
-  track.addEventListener("touchend", startHeroAutoSlide, { passive: true });
-
-  startHeroAutoSlide();
+  lucide.createIcons();
 }
 
-function updateHeroDotsUI() {
-  document.querySelectorAll(".hero-dot").forEach((dot, idx) => {
-    dot.className = idx === currentHeroSlideIndex
-      ? "hero-dot h-1.5 w-5 rounded-full bg-white transition-all"
-      : "hero-dot h-1.5 w-1.5 rounded-full bg-white/50 transition-all";
-  });
-}
+function selectCatalogDirectOrder(productId) {
+  const product = CATALOG_PRODUCTS.find(p => p.id === productId);
+  if (!product) return;
 
-function goToHeroSlide(index) {
-  const track = document.getElementById("heroCatalogTrack");
-  if (!track) return;
-  const total = getHeroSlidesList().length;
-  currentHeroSlideIndex = ((index % total) + total) % total;
-  track.scrollTo({
-    left: currentHeroSlideIndex * track.clientWidth,
-    behavior: "smooth"
-  });
-  updateHeroDotsUI();
-}
+  selectColor(product.defaultColor, product.defaultColorHex);
+  setStudioSleeve(product.sleeve || "short");
 
-function slideHeroCatalog(step) {
-  stopHeroAutoSlide();
-  goToHeroSlide(currentHeroSlideIndex + step);
-  startHeroAutoSlide();
-}
-
-function startHeroAutoSlide() {
-  stopHeroAutoSlide();
-  heroAutoSlideTimer = setInterval(() => {
-    goToHeroSlide(currentHeroSlideIndex + 1);
-  }, 5000);
-}
-
-function stopHeroAutoSlide() {
-  if (heroAutoSlideTimer) {
-    clearInterval(heroAutoSlideTimer);
-    heroAutoSlideTimer = null;
+  const notesEl = document.getElementById("designNotes");
+  if (notesEl && !notesEl.value.includes(product.specNote)) {
+    notesEl.value = product.specNote;
   }
+
+  openOrderFormPage(true);
+}
+
+function selectCatalogModel(productId) {
+  const product = CATALOG_PRODUCTS.find(p => p.id === productId);
+  if (!product) return;
+  openDesignStudioPage({ product });
 }
 
 // =========================================================
-// PILIH WARNA KAOS, PAKET KATALOG & KALKULATOR ORDER
+// ROUTING 3 HALAMAN TERPISAH
 // =========================================================
-function selectColor(colorName, colorHex) {
-  state.selectedColor = colorName;
-  state.selectedColorHex = colorHex;
+function setupRouting() {
+  const hash = window.location.hash;
+  if (hash === "#design") {
+    openDesignStudioPage(null, false);
+  } else if (hash === "#order") {
+    openOrderFormPage(false);
+  }
 
-  const orderColorNameEl = document.getElementById("orderColorName");
-  const orderColorHexEl = document.getElementById("orderColorHex");
-  if (orderColorNameEl) orderColorNameEl.value = colorName;
-  if (orderColorHexEl) orderColorHexEl.value = colorHex;
-
-  document.querySelectorAll(".studio-color-dot").forEach(btn => {
-    const isMatch = btn.getAttribute("data-color") === colorName;
-    btn.classList.toggle("ring-2", isMatch);
-    btn.classList.toggle("ring-offset-2", isMatch);
-    btn.classList.toggle("ring-brand-600", isMatch);
+  window.addEventListener("hashchange", () => {
+    const h = window.location.hash;
+    if (h === "#design") {
+      if (state.currentView !== "design") openDesignStudioPage(null, false);
+    } else if (h === "#order") {
+      if (state.currentView !== "order") openOrderFormPage(false);
+    } else {
+      if (state.currentView !== "storefront") {
+        const targetId = h ? h.substring(1) : null;
+        openStorefrontPage(targetId, false);
+      }
+    }
   });
 
-  if (typeof updateStudioStatusUI === "function") updateStudioStatusUI();
-  if (typeof renderTshirtCanvas === "function") renderTshirtCanvas(true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeStudioDrawer();
+      closeSizeChartModal();
+      closeTutorialModal();
+    }
+  });
 }
 
-function selectCatalogPackage(pkgName, unitPrice, sleeveType, frontPos, frontSize) {
-  state.unitPrice = unitPrice;
-  const pkgInput = document.getElementById("orderPackageName");
-  const sleeveSelect = document.getElementById("orderSleeveType");
-  const posInput = document.getElementById("frontPrintPosition");
-  const sizeInput = document.getElementById("frontPrintSize");
-
-  if (pkgInput) pkgInput.value = pkgName;
-  if (sleeveSelect) sleeveSelect.value = sleeveType;
-  if (posInput) posInput.value = frontPos;
-  if (sizeInput) sizeInput.value = frontSize;
-  if (typeof setStudioSleeve === "function") setStudioSleeve(sleeveType);
-
-  recalculateOrderSummary();
-  document.getElementById("orderSection")?.scrollIntoView({ behavior: "smooth" });
+function setGlobalChromeVisibility(isVisible) {
+  document.getElementById("globalTopPromoBar").classList.toggle("hidden", !isVisible);
+  document.getElementById("globalMainHeader").classList.toggle("hidden", !isVisible);
+  document.getElementById("globalMainFooter").classList.toggle("hidden", !isVisible);
 }
 
-function recalculateOrderSummary() {
-  const sizes = ["S", "M", "L", "XL", "XXL", "XXXL"];
-  const totalQty = sizes.reduce((sum, sz) => {
-    const val = parseInt(document.getElementById(`qty${sz}`)?.value || "0", 10);
-    return sum + (isNaN(val) ? 0 : Math.max(0, val));
-  }, 0);
+function openStorefrontPage(targetSectionId = null, pushHash = true) {
+  hideMobileMenu();
+  closeStudioDrawer();
+  state.currentView = "storefront";
 
-  const qtyEl = document.getElementById("totalQtyDisplay");
-  const priceEl = document.getElementById("estimatedTotalDisplay");
-  if (qtyEl) qtyEl.textContent = `${totalQty} Pcs`;
-  if (priceEl) priceEl.textContent = `Rp ${(totalQty * state.unitPrice).toLocaleString("id-ID")}`;
-}
+  setGlobalChromeVisibility(true);
+  document.getElementById("designStudioView").classList.add("hidden");
+  document.getElementById("orderPageView").classList.add("hidden");
+  document.getElementById("storefrontView").classList.remove("hidden");
 
-function setupOrderFormSubmit() {
-  const form = document.getElementById("dtfOrderForm");
-  if (!form) return;
+  if (pushHash) {
+    const newUrl = targetSectionId ? `#${targetSectionId}` : window.location.pathname + window.location.search;
+    history.pushState(null, "", newUrl);
+  }
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const name = document.getElementById("customerName")?.value.trim() || "-";
-    const wa = document.getElementById("customerWhatsapp")?.value.trim() || "-";
-    const delivery = document.getElementById("deliveryMethod")?.value || "-";
-    const sleeve = document.getElementById("orderSleeveType")?.value === "long" ? "Lengan Panjang" : "Lengan Pendek";
-    const color = state.selectedColor;
-    const pkg = document.getElementById("orderPackageName")?.value.trim() || "Custom DTF";
-    const frontPos = document.getElementById("frontPrintPosition")?.value.trim() || "-";
-    const frontSize = document.getElementById("frontPrintSize")?.value.trim() || "-";
-    const backPos = document.getElementById("backPrintPosition")?.value.trim() || "-";
-    const backSize = document.getElementById("backPrintSize")?.value.trim() || "-";
-    const notes = document.getElementById("orderNotes")?.value.trim() || "-";
-
-    const sizes = ["S", "M", "L", "XL", "XXL", "XXXL"];
-    const sizeBreakdown = [];
-    let totalQty = 0;
-    sizes.forEach(sz => {
-      const q = parseInt(document.getElementById(`qty${sz}`)?.value || "0", 10) || 0;
-      if (q > 0) {
-        sizeBreakdown.push(`${sz}: ${q}`);
-        totalQty += q;
-      }
-    });
-
-    if (totalQty <= 0) {
-      alert("Masukkan minimal 1 pcs pada salah satu ukuran kaos.");
+  if (targetSectionId) {
+    const targetEl = document.getElementById(targetSectionId);
+    if (targetEl) {
+      setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth" }), 50);
       return;
     }
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
-    const totalEstimate = `Rp ${(totalQty * state.unitPrice).toLocaleString("id-ID")}`;
-    const adminWaNumber = (typeof ADMIN_WHATSAPP_NUMBER !== "undefined" && ADMIN_WHATSAPP_NUMBER)
-      ? ADMIN_WHATSAPP_NUMBER
-      : "6281234567890";
+function openDesignStudioPage(options = null, pushHash = true) {
+  hideMobileMenu();
+  state.currentView = "design";
 
-    const messageLines = [
-      `*ORDER CUSTOM KAOS + SABLON DTF*`,
-      `Nama: ${name}`,
-      `No. WA: ${wa}`,
-      `Paket: ${pkg}`,
-      `Model & Warna: ${sleeve} - ${color}`,
-      `Rincian Ukuran (${totalQty} Pcs): ${sizeBreakdown.join(", ")}`,
-      `Sablon Depan: ${frontPos} (${frontSize})`,
-      `Sablon Belakang: ${backPos} (${backSize})`,
-      `Pengambilan: ${delivery}`,
-      `Estimasi Total: ${totalEstimate}`,
-      `Catatan: ${notes}`
-    ];
+  setGlobalChromeVisibility(false);
+  document.getElementById("storefrontView").classList.add("hidden");
+  document.getElementById("orderPageView").classList.add("hidden");
+  document.getElementById("designStudioView").classList.remove("hidden");
 
-    const waUrl = `https://wa.me/${adminWaNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(messageLines.join("\n"))}`;
-    window.open(waUrl, "_blank");
-  });
+  if (options && options.product) {
+    const p = options.product;
+    selectColor(p.defaultColor, p.defaultColorHex);
+    setStudioSleeve(p.sleeve || "short");
+    const notesEl = document.getElementById("designNotes");
+    if (!notesEl.value.includes(p.specNote)) {
+      notesEl.value = p.specNote;
+    }
+  }
+
+  if (pushHash) {
+    history.pushState(null, "", "#design");
+  }
+
+  updateStudioStatusUI();
+  renderTshirtCanvas(true);
+  lucide.createIcons();
+}
+
+function openOrderFormPage(pushHash = true) {
+  hideMobileMenu();
+  closeStudioDrawer();
+  state.currentView = "order";
+
+  setGlobalChromeVisibility(true);
+  document.getElementById("storefrontView").classList.add("hidden");
+  document.getElementById("designStudioView").classList.add("hidden");
+  document.getElementById("orderPageView").classList.remove("hidden");
+
+  if (!document.getElementById("orderSuccessView").classList.contains("hidden")) {
+    resetOrderPage(false);
+  }
+
+  updateOrderSummaryCardMode();
+
+  if (pushHash) {
+    history.pushState(null, "", "#order");
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  lucide.createIcons();
 }
 
 // =========================================================
-// INISIALISASI SAAT HALAMAN DIMUAT
+// MODAL PANDUAN UKURAN & MODAL BANTUAN
 // =========================================================
-document.addEventListener("DOMContentLoaded", () => {
-  initHeroCatalogSlider();
-  if (typeof renderStudioProductSelectors === "function") renderStudioProductSelectors();
-  if (typeof setupStudioCanvasEvents === "function") setupStudioCanvasEvents();
-  if (typeof preloadLocalRealMockupPhotos === "function") preloadLocalRealMockupPhotos();
-  selectColor(state.selectedColor, state.selectedColorHex);
-  recalculateOrderSummary();
-  setupOrderFormSubmit();
-  if (window.lucide) lucide.createIcons();
-});
+function openSizeChartModal() {
+  document.getElementById("sizeChartModal").classList.remove("hidden");
+  document.body.classList.add("overflow-hidden");
+  lucide.createIcons();
+}
+
+function closeSizeChartModal() {
+  document.getElementById("sizeChartModal").classList.add("hidden");
+  document.body.classList.remove("overflow-hidden");
+}
+
+function openTutorialModal() {
+  hideMobileMenu();
+  const miniBadge = document.getElementById("helpMiniPopupBadge");
+  if (miniBadge) miniBadge.classList.add("hidden");
+
+  state.tutorialStep = 0;
+  renderTutorialStep();
+  document.getElementById("tutorialModal").classList.remove("hidden");
+  document.body.classList.add("overflow-hidden");
+}
+
+function closeTutorialModal() {
+  document.getElementById("tutorialModal").classList.add("hidden");
+  document.body.classList.remove("overflow-hidden");
+}
+
+function changeTutorialStep(delta) {
+  const nextStep = state.tutorialStep + delta;
+  if (nextStep < 0) return;
+  if (nextStep >= TUTORIAL_STEPS.length) {
+    closeTutorialModal();
+    return;
+  }
+  state.tutorialStep = nextStep;
+  renderTutorialStep();
+}
+
+function renderTutorialStep() {
+  const step = TUTORIAL_STEPS[state.tutorialStep];
+  const total = TUTORIAL_STEPS.length;
+
+  document.getElementById("tutorialProgressBars").innerHTML = TUTORIAL_STEPS.map((_, idx) => `
+    <div class="h-1.5 flex-1 rounded-full transition-all duration-300 ${idx <= state.tutorialStep ? "bg-brand-600" : "bg-slate-200"}"></div>
+  `).join("");
+
+  document.getElementById("tutorialStepBody").innerHTML = `
+    <div class="w-16 h-16 rounded-2xl bg-brand-50 border border-brand-200 text-brand-600 flex items-center justify-center shadow-sm">
+      <i data-lucide="${step.icon}" class="w-8 h-8"></i>
+    </div>
+    <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
+      ${step.badge}
+    </span>
+    <h4 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${step.title}</h4>
+    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${step.desc}</p>
+  `;
+
+  document.getElementById("tutorialStepCounter").textContent = `${state.tutorialStep + 1} / ${total}`;
+  document.getElementById("tutorialPrevBtn").disabled = state.tutorialStep === 0;
+  document.getElementById("tutorialNextLabel").textContent = state.tutorialStep === total - 1 ? "Selesai" : "Lanjut";
+
+  lucide.createIcons();
+}

@@ -1,5 +1,5 @@
 // =========================================================
-// PENGENDALI UTAMA: INISIALISASI, HERO CITITEX, KATALOG, ROUTING & MODAL
+// PENGENDALI UTAMA: INISIALISASI, HERO CITITEX, KATALOG GAS, ROUTING & MODAL
 // =========================================================
 const heroPreviewImages = {
   short: null,
@@ -7,11 +7,13 @@ const heroPreviewImages = {
 };
 
 const catalogCardColorSelection = {};
+let liveCatalogProducts = [...CATALOG_PRODUCTS];
 
 document.addEventListener("DOMContentLoaded", () => {
   preloadLocalRealMockupPhotos();
   initHeroCititexShowcase();
   renderCatalogGrid("all");
+  loadCatalogFromGAS();
   renderStudioProductSelectors();
   renderClipartGrid();
   renderOrderColorSwatches();
@@ -28,6 +30,54 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTshirtCanvas(true);
   lucide.createIcons();
 });
+
+// =========================================================
+// SINKRONISASI KATALOG REAL-TIME DARI GOOGLE APPS SCRIPT & DRIVE
+// =========================================================
+async function loadCatalogFromGAS() {
+  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "URL_WEB_APP_GAS_ANDA") {
+    return;
+  }
+
+  try {
+    const res = await fetch(`${GAS_WEB_APP_URL}?action=getCatalog&_t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (data && data.status === "success" && Array.isArray(data.catalog)) {
+      if (data.catalog.length > 0) {
+        liveCatalogProducts = data.catalog;
+      } else {
+        liveCatalogProducts = [...CATALOG_PRODUCTS];
+      }
+      renderCatalogGrid(state.activeCatalogFilter || "all");
+    }
+  } catch (err) {
+    console.warn("Menggunakan katalog bawaan karena GAS belum terjangkau:", err);
+  }
+}
+
+function formatCatalogPriceDisplay(rawPrice) {
+  if (typeof rawPrice === "number" && !isNaN(rawPrice)) {
+    return "Rp " + Math.round(rawPrice).toLocaleString("id-ID");
+  }
+  const str = String(rawPrice || "").replace(/^Mulai\s+/i, "").trim();
+  if (!str) return "Rp 65.000";
+  const digits = str.replace(/\D/g, "");
+  if (!digits) return str;
+  return "Rp " + parseInt(digits, 10).toLocaleString("id-ID");
+}
+
+function handleCatalogImageFallback(imgEl, fileId) {
+  const step = imgEl.getAttribute("data-fallback-step") || "0";
+  if (step === "0" && fileId) {
+    imgEl.setAttribute("data-fallback-step", "1");
+    imgEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+    return;
+  }
+  imgEl.onerror = null;
+  imgEl.src = "https://placehold.co/800x1000/e2e8f0/475569?text=Kaos+Sablon+DTF";
+}
 
 function setupMobileMenu() {
   const btn = document.getElementById("mobileMenuBtn");
@@ -221,17 +271,29 @@ function selectCatalogCardColor(productId, colorName, colorHex, evt) {
 function renderCatalogGrid(category) {
   const grid = document.getElementById("catalogGrid");
   const items = category === "all"
-    ? CATALOG_PRODUCTS
-    : CATALOG_PRODUCTS.filter(p => p.category === category);
+    ? liveCatalogProducts
+    : liveCatalogProducts.filter(p => p.category === category);
+
+  if (!items || items.length === 0) {
+    grid.innerHTML = `
+      <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-slate-200">
+        <p class="text-sm font-bold text-slate-700">Belum ada foto produk di kategori ini.</p>
+        <p class="text-xs text-slate-500 mt-1">Upload foto produk ke folder kategori di Google Drive untuk menampilkannya secara otomatis.</p>
+      </div>
+    `;
+    return;
+  }
 
   const quickSwatches = TSHIRT_COLORS.slice(0, 6);
 
   grid.innerHTML = items.map(item => {
     const chosen = catalogCardColorSelection[item.id] || {
-      name: item.defaultColor,
-      hex: item.defaultColorHex
+      name: item.defaultColor || "Hitam Jet Black",
+      hex: item.defaultColorHex || "#18181B"
     };
     const sleeveTag = item.sleeve === "long" ? "Lengan Panjang" : "Lengan Pendek";
+    const displayPrice = formatCatalogPriceDisplay(item.price);
+    const fileIdAttr = item.fileId || "";
 
     const swatchDotsHtml = quickSwatches.map(sw => {
       const isSelected = sw.name === chosen.name;
@@ -257,7 +319,8 @@ function renderCatalogGrid(category) {
             src="${item.image}"
             alt="${item.title}"
             loading="lazy"
-            onerror="this.src='https://placehold.co/800x1000/e2e8f0/475569?text=Kaos+Sablon+DTF'"
+            data-fallback-step="0"
+            onerror="handleCatalogImageFallback(this, '${fileIdAttr}')"
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
 
@@ -301,7 +364,7 @@ function renderCatalogGrid(category) {
             <div class="flex items-baseline justify-between gap-2">
               <div>
                 <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Mulai Dari</p>
-                <p class="text-xs sm:text-sm lg:text-base font-extrabold text-slate-900">${item.price.replace("Mulai ", "")}<span class="text-[10px] font-medium text-slate-400"> /pcs</span></p>
+                <p class="text-xs sm:text-sm lg:text-base font-extrabold text-slate-900">${displayPrice}<span class="text-[10px] font-medium text-slate-400"> /pcs</span></p>
               </div>
               <span class="text-[10px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md border border-brand-200">
                 Min. 1 Pcs
@@ -335,7 +398,7 @@ function renderCatalogGrid(category) {
 }
 
 function selectCatalogDirectOrder(productId) {
-  const product = CATALOG_PRODUCTS.find(p => p.id === productId);
+  const product = liveCatalogProducts.find(p => p.id === productId);
   if (!product) return;
 
   const chosen = catalogCardColorSelection[productId] || {
@@ -347,7 +410,7 @@ function selectCatalogDirectOrder(productId) {
   setStudioSleeve(product.sleeve || "short");
 
   const notesEl = document.getElementById("designNotes");
-  if (notesEl && !notesEl.value.includes(product.specNote)) {
+  if (notesEl && product.specNote && !notesEl.value.includes(product.specNote)) {
     notesEl.value = product.specNote;
   }
 
@@ -355,7 +418,7 @@ function selectCatalogDirectOrder(productId) {
 }
 
 function selectCatalogModel(productId) {
-  const product = CATALOG_PRODUCTS.find(p => p.id === productId);
+  const product = liveCatalogProducts.find(p => p.id === productId);
   if (!product) return;
 
   const chosen = catalogCardColorSelection[productId] || {
@@ -454,7 +517,7 @@ function openDesignStudioPage(options = null, pushHash = true) {
     selectColor(p.defaultColor, p.defaultColorHex);
     setStudioSleeve(p.sleeve || "short");
     const notesEl = document.getElementById("designNotes");
-    if (!notesEl.value.includes(p.specNote)) {
+    if (p.specNote && !notesEl.value.includes(p.specNote)) {
       notesEl.value = p.specNote;
     }
   }

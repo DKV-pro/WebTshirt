@@ -1,7 +1,7 @@
 // =========================================================
 // KONFIGURASI UTAMA & DATA MASTER KATALOG / WARNA / STUDIO
 // =========================================================
-const GAS_WEB_APP_URL = "URL_WEB_APP_GAS_ANDA";
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzelL52_oFsls_QJMUvjJrFF_dz9kg59z09YAA7pzyMBdx3tNSppFOARK2obZOu7Z4L/exec";
 const ADMIN_WHATSAPP = "6282143909598"; // Format awalan 62 tanpa tanda +
 
 const REAL_MOCKUP_ASSET_PATHS = {
@@ -48,6 +48,7 @@ const TUTORIAL_STEPS = [
   }
 ];
 
+// Data cadangan sementara sebelum sinkronisasi Google Drive / GAS selesai
 const CATALOG_PRODUCTS = [
   {
     id: "dtf-daily-30s",
@@ -87,45 +88,6 @@ const CATALOG_PRODUCTS = [
     defaultColorHex: "#1E293B",
     specNote: "Paket Katalog: Lengan Panjang Combed 24s + Sablon DTF (Estimasi mulai Rp 78.000/pcs)",
     image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "dtf-heavyweight-20s",
-    category: "satuan",
-    sleeve: "short",
-    title: "Heavyweight 20s + DTF Full A3",
-    badge: "Combed 20s • DTF A3",
-    price: "Mulai Rp 85.000",
-    description: "Gramasi tebal kokoh bergaya streetwear modern dengan hasil sablon DTF besar di dada atau punggung.",
-    defaultColor: "Cream / Sand",
-    defaultColorHex: "#E7DFD5",
-    specNote: "Paket Katalog: Heavyweight Combed 20s + Sablon DTF Full A3 (Estimasi mulai Rp 85.000/pcs)",
-    image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "dtf-gathering-maroon",
-    category: "komunitas",
-    sleeve: "short",
-    title: "Seragam Gathering + Sablon DTF",
-    badge: "Combed 24s • DTF",
-    price: "Mulai Rp 68.000",
-    description: "Pilihan tepat untuk seragam outing kantor, kampus, dan organisasi dengan detail logo tajam.",
-    defaultColor: "Maroon",
-    defaultColorHex: "#7F1D1D",
-    specNote: "Paket Katalog: Seragam Gathering Combed 24s + Sablon DTF (Estimasi mulai Rp 68.000/pcs)",
-    image: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "dtf-longsleeve-custom",
-    category: "longsleeve",
-    sleeve: "long",
-    title: "Lengan Panjang + DTF Nama/Tim",
-    badge: "Long Sleeve • DTF",
-    price: "Mulai Rp 80.000",
-    description: "Cocok untuk tim lapangan atau panitia yang membutuhkan cetak nama & desain full-color.",
-    defaultColor: "Hijau Botol",
-    defaultColorHex: "#064E3B",
-    specNote: "Paket Katalog: Lengan Panjang Combed 24s + Sablon DTF Tim/Nama (Estimasi mulai Rp 80.000/pcs)",
-    image: "https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?auto=format&fit=crop&w=800&q=80"
   }
 ];
 
@@ -142,97 +104,19 @@ const TSHIRT_COLORS = [
   { name: "Kuning Mustard", hex: "#D97706", border: "#D97706" }
 ];
 
-// =========================================================
-// STOK CLIP ART BAWAAN (VEKTOR SVG & PNG SIAP CETAK)
-// Anda bisa menambahkan file PNG/SVG sendiri ke folder assets/clipart/
-// dengan format:
-// { id: "unik", label: "Nama", src: "./assets/clipart/nama-file.png" }
-// =========================================================
 const CLIPART_ITEMS = [
-  {
-    id: "vec-crown",
-    label: "Mahkota",
-    tintable: true,
-    defaultColor: "#FACC15",
-    src: "https://api.iconify.design/mdi/crown.svg?width=256&height=256"
-  },
-  {
-    id: "vec-lightning",
-    label: "Petir",
-    tintable: true,
-    defaultColor: "#F59E0B",
-    src: "https://api.iconify.design/mdi/lightning-bolt.svg?width=256&height=256"
-  },
-  {
-    id: "vec-fire",
-    label: "Api",
-    tintable: true,
-    defaultColor: "#EF4444",
-    src: "https://api.iconify.design/mdi/fire.svg?width=256&height=256"
-  },
-  {
-    id: "vec-star-badge",
-    label: "Bintang",
-    tintable: true,
-    defaultColor: "#FACC15",
-    src: "https://api.iconify.design/mdi/star-four-points.svg?width=256&height=256"
-  },
-  {
-    id: "vec-eagle",
-    label: "Elang",
-    tintable: true,
-    defaultColor: "#FFFFFF",
-    src: "https://api.iconify.design/game-icons/eagle-emblem.svg?width=256&height=256"
-  },
-  {
-    id: "vec-skull",
-    label: "Tengkorak",
-    tintable: true,
-    defaultColor: "#FFFFFF",
-    src: "https://api.iconify.design/game-icons/skull-crossed-bones.svg?width=256&height=256"
-  },
-  {
-    id: "vec-shield",
-    label: "Perisai",
-    tintable: true,
-    defaultColor: "#38BDF8",
-    src: "https://api.iconify.design/mdi/shield-star.svg?width=256&height=256"
-  },
-  {
-    id: "vec-trophy",
-    label: "Juara",
-    tintable: true,
-    defaultColor: "#FBBF24",
-    src: "https://api.iconify.design/mdi/trophy.svg?width=256&height=256"
-  },
-  {
-    id: "vec-volleyball",
-    label: "Voli",
-    tintable: true,
-    defaultColor: "#FFFFFF",
-    src: "https://api.iconify.design/mdi/volleyball.svg?width=256&height=256"
-  },
-  {
-    id: "vec-wings",
-    label: "Sayap",
-    tintable: true,
-    defaultColor: "#FFFFFF",
-    src: "https://api.iconify.design/game-icons/angel-wings.svg?width=256&height=256"
-  },
-  {
-    id: "vec-rocket",
-    label: "Roket",
-    tintable: true,
-    defaultColor: "#38BDF8",
-    src: "https://api.iconify.design/mdi/rocket-launch.svg?width=256&height=256"
-  },
-  {
-    id: "vec-wolf",
-    label: "Serigala",
-    tintable: true,
-    defaultColor: "#FFFFFF",
-    src: "https://api.iconify.design/game-icons/wolf-head.svg?width=256&height=256"
-  }
+  { id: "vec-crown", label: "Mahkota", tintable: true, defaultColor: "#FACC15", src: "https://api.iconify.design/mdi/crown.svg?width=256&height=256" },
+  { id: "vec-lightning", label: "Petir", tintable: true, defaultColor: "#F59E0B", src: "https://api.iconify.design/mdi/lightning-bolt.svg?width=256&height=256" },
+  { id: "vec-fire", label: "Api", tintable: true, defaultColor: "#EF4444", src: "https://api.iconify.design/mdi/fire.svg?width=256&height=256" },
+  { id: "vec-star-badge", label: "Bintang", tintable: true, defaultColor: "#FACC15", src: "https://api.iconify.design/mdi/star-four-points.svg?width=256&height=256" },
+  { id: "vec-eagle", label: "Elang", tintable: true, defaultColor: "#FFFFFF", src: "https://api.iconify.design/game-icons/eagle-emblem.svg?width=256&height=256" },
+  { id: "vec-skull", label: "Tengkorak", tintable: true, defaultColor: "#FFFFFF", src: "https://api.iconify.design/game-icons/skull-crossed-bones.svg?width=256&height=256" },
+  { id: "vec-shield", label: "Perisai", tintable: true, defaultColor: "#38BDF8", src: "https://api.iconify.design/mdi/shield-star.svg?width=256&height=256" },
+  { id: "vec-trophy", label: "Juara", tintable: true, defaultColor: "#FBBF24", src: "https://api.iconify.design/mdi/trophy.svg?width=256&height=256" },
+  { id: "vec-volleyball", label: "Voli", tintable: true, defaultColor: "#FFFFFF", src: "https://api.iconify.design/mdi/volleyball.svg?width=256&height=256" },
+  { id: "vec-wings", label: "Sayap", tintable: true, defaultColor: "#FFFFFF", src: "https://api.iconify.design/game-icons/angel-wings.svg?width=256&height=256" },
+  { id: "vec-rocket", label: "Roket", tintable: true, defaultColor: "#38BDF8", src: "https://api.iconify.design/mdi/rocket-launch.svg?width=256&height=256" },
+  { id: "vec-wolf", label: "Serigala", tintable: true, defaultColor: "#FFFFFF", src: "https://api.iconify.design/game-icons/wolf-head.svg?width=256&height=256" }
 ];
 
 const CLIPART_CATEGORIES = [

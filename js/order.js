@@ -407,11 +407,12 @@ async function handleFormSubmit(e) {
   const shortBreakdown = formatSizeBreakdown(state.quantities.short);
   const longBreakdown = formatSizeBreakdown(state.quantities.long);
 
-  let finalFilePayload = state.uploadedFile;
-  if (!finalFilePayload && hasAnyStudioArtwork()) {
+  // Kirim file logo/desain yang diupload form DAN/ATAU mockup hasil Studio 4 Sisi
+  let studioMockupPayload = null;
+  if (hasAnyStudioArtwork()) {
     const mockupBase64 = exportMockupDataUrl().split(",")[1];
-    finalFilePayload = {
-      name: `Mockup-DTF-${customerName.replace(/\s+/g, "_")}.png`,
+    studioMockupPayload = {
+      name: `Mockup-Studio-${customerName.replace(/\s+/g, "_")}.png`,
       mimeType: "image/png",
       size: Math.round((mockupBase64.length * 3) / 4),
       base64: mockupBase64
@@ -429,12 +430,15 @@ async function handleFormSubmit(e) {
     printSide,
     frontPrintDetail: frontDetail,
     backPrintDetail: backDetail,
+    rightPrintDetail: rightDetail,
+    leftPrintDetail: leftDetail,
     designNotes: combinedNotes,
     shippingMethod,
     paymentMethod,
     dpAmount,
     remainingAmount,
-    designFile: finalFilePayload
+    designFile: state.uploadedFile,
+    studioMockupFile: studioMockupPayload
   };
 
   document.getElementById("loadingOverlay").classList.remove("hidden");
@@ -453,6 +457,8 @@ async function handleFormSubmit(e) {
     }
 
     const orderId = result.orderId;
+    const uploadedDesignUrl = result.uploadedDesignUrl || "";
+    const studioMockupUrl = result.studioMockupUrl || "";
     const fileUrl = result.fileUrl || "Akan dikirim menyusul via WhatsApp";
 
     const pesanWhatsApp = buildWhatsAppMessage({
@@ -469,6 +475,8 @@ async function handleFormSubmit(e) {
       backDetail,
       rightDetail,
       leftDetail,
+      uploadedDesignUrl,
+      studioMockupUrl,
       fileUrl,
       designNotes: combinedNotes,
       shippingMethod,
@@ -539,8 +547,15 @@ function buildWhatsAppMessage(d) {
   if (d.leftDetail !== "-") {
     lines.push(`• Sablon Sisi Kiri: ${d.leftDetail}`);
   }
+
+  if (d.uploadedDesignUrl && d.studioMockupUrl) {
+    lines.push(`• File Logo / Desain Asli: ${d.uploadedDesignUrl}`);
+    lines.push(`• Link Mockup Kaos: ${d.studioMockupUrl}`);
+  } else {
+    lines.push(`• File Desain / Mockup: ${d.fileUrl}`);
+  }
+
   lines.push(
-    `• File Desain / Mockup: ${d.fileUrl}`,
     `• Catatan Desain: ${d.designNotes}`,
     ``,
     `*4. PENGIRIMAN & PEMBAYARAN*`,

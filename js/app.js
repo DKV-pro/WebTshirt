@@ -1,5 +1,5 @@
 // =========================================================
-// PENGENDALI UTAMA: INISIALISASI, HERO CITITEX, KATALOG DRIVE, ROUTING & MODAL
+// PENGENDALI UTAMA: INISIALISASI, HERO SHOWCASE, KATALOG DRIVE, ROUTING & MODAL
 // =========================================================
 const heroPreviewImages = {
   short: null,
@@ -14,8 +14,8 @@ let catalogLoadError = "";
 document.addEventListener("DOMContentLoaded", () => {
   preloadLocalRealMockupPhotos();
   initHeroCititexShowcase();
-  renderCatalogGrid("all"); // Tampilkan skeleton loading saat pertama kali buka web
-  loadCatalogFromGAS();     // Langsung tarik foto katalog dari Google Drive
+  renderCatalogGrid("all");
+  loadCatalogFromGAS();
   renderStudioProductSelectors();
   renderClipartGrid();
   renderOrderColorSwatches();
@@ -98,15 +98,18 @@ function handleCatalogImageFallback(imgEl, fileId) {
 function setupMobileMenu() {
   const btn = document.getElementById("mobileMenuBtn");
   const menu = document.getElementById("mobileMenu");
-  btn.addEventListener("click", () => menu.classList.toggle("hidden"));
+  if (btn && menu) {
+    btn.addEventListener("click", () => menu.classList.toggle("hidden"));
+  }
 }
 
 function hideMobileMenu() {
-  document.getElementById("mobileMenu").classList.add("hidden");
+  const menu = document.getElementById("mobileMenu");
+  if (menu) menu.classList.add("hidden");
 }
 
 // =========================================================
-// HERO INTERACTIVE CITITEX SHOWCASE (LIVE WARNA & MODEL LENGAN)
+// HERO INTERACTIVE SHOWCASE (LIVE WARNA & MODEL LENGAN)
 // =========================================================
 function initHeroCititexShowcase() {
   ["short", "long"].forEach(sleeveType => {
@@ -252,7 +255,7 @@ function renderHeroCititexCanvas() {
 }
 
 // =========================================================
-// KATALOG PRODUK LIVE GOOGLE DRIVE (TANPA DATA DUMMY)
+// KATALOG PRODUK LIVE GOOGLE DRIVE (TANPA TOMBOL STUDIO TAMBAHAN)
 // =========================================================
 function filterCatalog(category) {
   state.activeCatalogFilter = category;
@@ -288,7 +291,6 @@ function renderCatalogGrid(category) {
   const grid = document.getElementById("catalogGrid");
   if (!grid) return;
 
-  // 1. State sedang mengambil foto dari Google Drive saat pertama kali masuk web
   if (isCatalogLoading) {
     grid.innerHTML = Array.from({ length: 4 }).map(() => `
       <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col animate-pulse">
@@ -310,17 +312,13 @@ function renderCatalogGrid(category) {
             <div class="h-5 bg-slate-200 rounded w-24"></div>
             <div class="h-4 bg-slate-200 rounded w-14"></div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="h-9 bg-slate-200 rounded-xl"></div>
-            <div class="h-9 bg-slate-200 rounded-xl"></div>
-          </div>
+          <div class="h-9 bg-slate-200 rounded-xl w-full"></div>
         </div>
       </div>
     `).join("");
     return;
   }
 
-  // 2. State URL GAS belum diisi di config.js
   if (catalogLoadError === "URL_NOT_SET") {
     grid.innerHTML = `
       <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-amber-200">
@@ -331,7 +329,6 @@ function renderCatalogGrid(category) {
     return;
   }
 
-  // 3. State gagal terhubung ke GAS / jaringan bermasalah
   if (catalogLoadError === "FETCH_ERROR") {
     grid.innerHTML = `
       <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-slate-200">
@@ -351,7 +348,6 @@ function renderCatalogGrid(category) {
     ? liveCatalogProducts
     : liveCatalogProducts.filter(p => p.category === category);
 
-  // 4. State folder Google Drive belum berisi foto produk
   if (!items || items.length === 0) {
     grid.innerHTML = `
       <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-slate-200">
@@ -367,7 +363,6 @@ function renderCatalogGrid(category) {
     return;
   }
 
-  // 5. Render kartu produk asli dari Google Drive & Spreadsheet
   const quickSwatches = TSHIRT_COLORS.slice(0, 6);
 
   grid.innerHTML = items.map(item => {
@@ -408,18 +403,9 @@ function renderCatalogGrid(category) {
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
 
-          <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200/80 text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1 rounded-full max-w-[calc(100%-3.5rem)] truncate shadow-2xs">
+          <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200/80 text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1 rounded-full max-w-[calc(100%-1.5rem)] truncate shadow-2xs">
             ${item.badge}
           </span>
-
-          <button
-            type="button"
-            onclick="selectCatalogModel('${item.id}')"
-            title="Buka di Studio Desain 4 Sisi"
-            aria-label="Desain ${item.title} di Studio"
-            class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-8 h-8 rounded-full bg-white/95 hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-200/80 flex items-center justify-center shadow-2xs transition">
-            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
-          </button>
 
           <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
             <span class="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-slate-700 border border-slate-200/80 shadow-2xs truncate">
@@ -455,23 +441,13 @@ function renderCatalogGrid(category) {
               </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onclick="selectCatalogDirectOrder('${item.id}')"
-                class="w-full inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
-                <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
-                <span>Pesan Langsung</span>
-              </button>
-
-              <button
-                type="button"
-                onclick="selectCatalogModel('${item.id}')"
-                class="w-full inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white active:scale-[0.99] text-slate-800 font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
-                <i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i>
-                <span>Desain</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onclick="selectCatalogDirectOrder('${item.id}')"
+              class="w-full inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
+              <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Pesan Langsung</span>
+            </button>
           </div>
         </div>
       </article>
@@ -501,24 +477,6 @@ function selectCatalogDirectOrder(productId) {
   openOrderFormPage(true);
 }
 
-function selectCatalogModel(productId) {
-  const product = liveCatalogProducts.find(p => p.id === productId);
-  if (!product) return;
-
-  const chosen = catalogCardColorSelection[productId] || {
-    name: product.defaultColor,
-    hex: product.defaultColorHex
-  };
-
-  openDesignStudioPage({
-    product: {
-      ...product,
-      defaultColor: chosen.name,
-      defaultColorHex: chosen.hex
-    }
-  });
-}
-
 // =========================================================
 // ROUTING 3 HALAMAN TERPISAH
 // =========================================================
@@ -546,7 +504,7 @@ function setupRouting() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      closeStudioDrawer();
+      if (typeof closeStudioDrawer === "function") closeStudioDrawer();
       closeSizeChartModal();
       closeTutorialModal();
     }
@@ -561,7 +519,7 @@ function setGlobalChromeVisibility(isVisible) {
 
 function openStorefrontPage(targetSectionId = null, pushHash = true) {
   hideMobileMenu();
-  closeStudioDrawer();
+  if (typeof closeStudioDrawer === "function") closeStudioDrawer();
   state.currentView = "storefront";
 
   setGlobalChromeVisibility(true);
@@ -617,7 +575,7 @@ function openDesignStudioPage(options = null, pushHash = true) {
 
 function openOrderFormPage(pushHash = true) {
   hideMobileMenu();
-  closeStudioDrawer();
+  if (typeof closeStudioDrawer === "function") closeStudioDrawer();
   state.currentView = "order";
 
   setGlobalChromeVisibility(true);

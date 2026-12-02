@@ -1,5 +1,5 @@
 // =========================================================
-// PENGENDALI UTAMA: INISIALISASI, HERO CITITEX, KATALOG GAS, ROUTING & MODAL
+// PENGENDALI UTAMA: INISIALISASI, HERO CITITEX, KATALOG DRIVE, ROUTING & MODAL
 // =========================================================
 const heroPreviewImages = {
   short: null,
@@ -7,13 +7,15 @@ const heroPreviewImages = {
 };
 
 const catalogCardColorSelection = {};
-let liveCatalogProducts = [...CATALOG_PRODUCTS];
+let liveCatalogProducts = [];
+let isCatalogLoading = true;
+let catalogLoadError = "";
 
 document.addEventListener("DOMContentLoaded", () => {
   preloadLocalRealMockupPhotos();
   initHeroCititexShowcase();
-  renderCatalogGrid("all");
-  loadCatalogFromGAS();
+  renderCatalogGrid("all"); // Tampilkan skeleton loading saat pertama kali buka web
+  loadCatalogFromGAS();     // Langsung tarik foto katalog dari Google Drive
   renderStudioProductSelectors();
   renderClipartGrid();
   renderOrderColorSwatches();
@@ -32,28 +34,42 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =========================================================
-// SINKRONISASI KATALOG REAL-TIME DARI GOOGLE APPS SCRIPT & DRIVE
+// SINKRONISASI KATALOG LANGSUNG DARI GOOGLE DRIVE & SPREADSHEET
 // =========================================================
 async function loadCatalogFromGAS() {
+  isCatalogLoading = true;
+  catalogLoadError = "";
+  renderCatalogGrid(state.activeCatalogFilter || "all");
+
   if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "URL_WEB_APP_GAS_ANDA") {
+    isCatalogLoading = false;
+    liveCatalogProducts = [];
+    catalogLoadError = "URL_NOT_SET";
+    renderCatalogGrid(state.activeCatalogFilter || "all");
     return;
   }
 
   try {
     const res = await fetch(`${GAS_WEB_APP_URL}?action=getCatalog&_t=${Date.now()}`);
-    if (!res.ok) return;
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
     const data = await res.json();
 
     if (data && data.status === "success" && Array.isArray(data.catalog)) {
-      if (data.catalog.length > 0) {
-        liveCatalogProducts = data.catalog;
-      } else {
-        liveCatalogProducts = [...CATALOG_PRODUCTS];
-      }
+      liveCatalogProducts = data.catalog;
+      isCatalogLoading = false;
+      catalogLoadError = "";
       renderCatalogGrid(state.activeCatalogFilter || "all");
+    } else {
+      throw new Error(data && data.message ? data.message : "Format data katalog tidak valid");
     }
   } catch (err) {
-    console.warn("Menggunakan katalog bawaan karena GAS belum terjangkau:", err);
+    console.error("Gagal memuat katalog dari Google Drive:", err);
+    liveCatalogProducts = [];
+    isCatalogLoading = false;
+    catalogLoadError = "FETCH_ERROR";
+    renderCatalogGrid(state.activeCatalogFilter || "all");
   }
 }
 
@@ -76,7 +92,7 @@ function handleCatalogImageFallback(imgEl, fileId) {
     return;
   }
   imgEl.onerror = null;
-  imgEl.src = "https://placehold.co/800x1000/e2e8f0/475569?text=Kaos+Sablon+DTF";
+  imgEl.src = "https://placehold.co/800x1000/e2e8f0/475569?text=Foto+Produk+DTF";
 }
 
 function setupMobileMenu() {
@@ -236,7 +252,7 @@ function renderHeroCititexCanvas() {
 }
 
 // =========================================================
-// KATALOG PRODUK ALA CITITEX (SWATCH WARNA + PESAN LANGSUNG / DESAIN)
+// KATALOG PRODUK LIVE GOOGLE DRIVE (TANPA DATA DUMMY)
 // =========================================================
 function filterCatalog(category) {
   state.activeCatalogFilter = category;
@@ -270,20 +286,88 @@ function selectCatalogCardColor(productId, colorName, colorHex, evt) {
 
 function renderCatalogGrid(category) {
   const grid = document.getElementById("catalogGrid");
-  const items = category === "all"
-    ? liveCatalogProducts
-    : liveCatalogProducts.filter(p => p.category === category);
+  if (!grid) return;
 
-  if (!items || items.length === 0) {
+  // 1. State sedang mengambil foto dari Google Drive saat pertama kali masuk web
+  if (isCatalogLoading) {
+    grid.innerHTML = Array.from({ length: 4 }).map(() => `
+      <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col animate-pulse">
+        <div class="aspect-[4/5] bg-slate-200/80 flex items-center justify-center">
+          <div class="text-center px-4">
+            <div class="w-8 h-8 rounded-full border-2 border-slate-400 border-t-transparent animate-spin mx-auto mb-2"></div>
+            <p class="text-[11px] font-semibold text-slate-500">Memuat foto dari Drive...</p>
+          </div>
+        </div>
+        <div class="p-4 space-y-3">
+          <div class="flex gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-slate-200"></span>
+            <span class="w-4 h-4 rounded-full bg-slate-200"></span>
+            <span class="w-4 h-4 rounded-full bg-slate-200"></span>
+          </div>
+          <div class="h-4 bg-slate-200 rounded w-3/4"></div>
+          <div class="h-3 bg-slate-200 rounded w-full"></div>
+          <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+            <div class="h-5 bg-slate-200 rounded w-24"></div>
+            <div class="h-4 bg-slate-200 rounded w-14"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="h-9 bg-slate-200 rounded-xl"></div>
+            <div class="h-9 bg-slate-200 rounded-xl"></div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+    return;
+  }
+
+  // 2. State URL GAS belum diisi di config.js
+  if (catalogLoadError === "URL_NOT_SET") {
     grid.innerHTML = `
-      <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-slate-200">
-        <p class="text-sm font-bold text-slate-700">Belum ada foto produk di kategori ini.</p>
-        <p class="text-xs text-slate-500 mt-1">Upload foto produk ke folder kategori di Google Drive untuk menampilkannya secara otomatis.</p>
+      <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-amber-200">
+        <p class="text-sm font-extrabold text-slate-800">Koneksi Google Drive Belum Dihubungkan</p>
+        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Masukkan URL Web App Google Apps Script Anda pada variabel <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-700">GAS_WEB_APP_URL</code> di file <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-700">js/config.js</code>.</p>
       </div>
     `;
     return;
   }
 
+  // 3. State gagal terhubung ke GAS / jaringan bermasalah
+  if (catalogLoadError === "FETCH_ERROR") {
+    grid.innerHTML = `
+      <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-slate-200">
+        <p class="text-sm font-extrabold text-slate-800">Gagal Memuat Katalog dari Google Drive</p>
+        <p class="text-xs text-slate-500 mt-1">Pastikan deployment Google Apps Script diatur ke akses "Siapa saja (Anyone)".</p>
+        <button type="button" onclick="loadCatalogFromGAS()" class="mt-4 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Muat Ulang dari Drive</span>
+        </button>
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  const items = category === "all"
+    ? liveCatalogProducts
+    : liveCatalogProducts.filter(p => p.category === category);
+
+  // 4. State folder Google Drive belum berisi foto produk
+  if (!items || items.length === 0) {
+    grid.innerHTML = `
+      <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-slate-200">
+        <p class="text-sm font-extrabold text-slate-800">Belum Ada Foto Produk di Katalog Google Drive</p>
+        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Unggah foto kaos ke subfolder <strong>satuan</strong>, <strong>komunitas</strong>, atau <strong>longsleeve</strong> di folder Google Drive <strong>KaosCraft_DB/Katalog_Produk</strong> untuk menampilkannya secara otomatis di sini.</p>
+        <button type="button" onclick="loadCatalogFromGAS()" class="mt-4 inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Cek Ulang Folder Drive</span>
+        </button>
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  // 5. Render kartu produk asli dari Google Drive & Spreadsheet
   const quickSwatches = TSHIRT_COLORS.slice(0, 6);
 
   grid.innerHTML = items.map(item => {

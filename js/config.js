@@ -1,5 +1,5 @@
 // =========================================================
-// KONFIGURASI UTAMA & DATA MASTER KATALOG / WARNA / STUDIO
+// KONFIGURASI UTAMA & DATA MASTER WARNA / STUDIO
 // =========================================================
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzelL52_oFsls_QJMUvjJrFF_dz9kg59z09YAA7pzyMBdx3tNSppFOARK2obZOu7Z4L/exec";
 const ADMIN_WHATSAPP = "6282143909598"; // Format awalan 62 tanpa tanda +
@@ -48,48 +48,8 @@ const TUTORIAL_STEPS = [
   }
 ];
 
-// Data cadangan sementara sebelum sinkronisasi Google Drive / GAS selesai
-const CATALOG_PRODUCTS = [
-  {
-    id: "dtf-daily-30s",
-    category: "satuan",
-    sleeve: "short",
-    title: "Combed 30s + Sablon DTF Logo",
-    badge: "Combed 30s • DTF",
-    price: "Mulai Rp 58.000",
-    description: "Kaos katun ringan dan sejuk untuk pemakaian harian, seragam cafe, maupun order satuan.",
-    defaultColor: "Terracotta",
-    defaultColorHex: "#C9735B",
-    specNote: "Paket Katalog: Cotton Combed 30s + Sablon DTF (Estimasi mulai Rp 58.000/pcs)",
-    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "dtf-komunitas-24s",
-    category: "komunitas",
-    sleeve: "short",
-    title: "Combed 24s + Sablon DTF A4/A3",
-    badge: "Combed 24s • DTF",
-    price: "Mulai Rp 65.000",
-    description: "Ketebalan pas dan adem, paling favorit untuk acara komunitas, panitia event, dan merchandise.",
-    defaultColor: "Hitam Jet Black",
-    defaultColorHex: "#18181B",
-    specNote: "Paket Katalog: Cotton Combed 24s + Sablon DTF (Estimasi mulai Rp 65.000/pcs)",
-    image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "dtf-longsleeve-24s",
-    category: "longsleeve",
-    sleeve: "long",
-    title: "Lengan Panjang + Sablon DTF",
-    badge: "Long Sleeve • DTF",
-    price: "Mulai Rp 78.000",
-    description: "Kaos lengan panjang Combed 24s dengan rib ujung lengan elastis dan cetak DTF full-color.",
-    defaultColor: "Navy Dongker",
-    defaultColorHex: "#1E293B",
-    specNote: "Paket Katalog: Lengan Panjang Combed 24s + Sablon DTF (Estimasi mulai Rp 78.000/pcs)",
-    image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80"
-  }
-];
+// Katalog diisi 100% langsung dari folder Google Drive via Google Apps Script
+const CATALOG_PRODUCTS = [];
 
 const TSHIRT_COLORS = [
   { name: "Terracotta", hex: "#C9735B", border: "#B45F48" },

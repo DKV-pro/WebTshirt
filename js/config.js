@@ -1,5 +1,5 @@
 // =========================================================
-// KONFIGURASI UTAMA & DATA MASTER WARNA / STUDIO
+// KONFIGURASI UTAMA & DATA MASTER WARNA / DESAIN SENDIRI
 // =========================================================
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzelL52_oFsls_QJMUvjJrFF_dz9kg59z09YAA7pzyMBdx3tNSppFOARK2obZOu7Z4L/exec";
 const ADMIN_WHATSAPP = "6282143909598"; // Format awalan 62 tanpa tanda +
@@ -26,13 +26,13 @@ const TUTORIAL_STEPS = [
     icon: "file-up",
     badge: "Jalur 1 • Sudah Punya File Desain",
     title: "Langsung Isi Form & Unggah File",
-    desc: "Jika desain Anda sudah siap cetak, klik <strong>\"Langsung Isi Form Order\"</strong> atau <strong>\"Pesan Langsung\"</strong> di katalog untuk mengisi ukuran kaos dan mengunggah file desain."
+    desc: "Jika desain Anda sudah siap cetak, klik <strong>\"Form Order\"</strong> atau <strong>\"Pesan Langsung\"</strong> di katalog untuk mengisi ukuran kaos dan mengunggah file desain."
   },
   {
     icon: "pen-tool",
     badge: "Jalur 2 • Ingin Mendesain Sendiri",
-    title: "Gunakan Studio Desain 4 Sisi",
-    desc: "Klik <strong>\"Desain Sendiri di Studio\"</strong> untuk menempel gambar, teks, atau clip art pada sisi <strong>Depan, Belakang, Sisi Kanan, atau Sisi Kiri</strong>."
+    title: "Gunakan Fitur Desain Sendiri",
+    desc: "Klik tombol <strong>\"Desain Sendiri\"</strong> di menu atas atau bagian bawah halaman untuk menempel gambar, teks, atau ikon pada sisi <strong>Depan, Belakang, Sisi Kanan, atau Sisi Kiri</strong>."
   },
   {
     icon: "shirt",

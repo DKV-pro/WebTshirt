@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KaosCraft Studio — Custom Kaos Polos & Sablon DTF Satuan</title>
-  <meta name="description" content="Pesan kaos custom sablon DTF satuan & partai tanpa minimum order. Langsung kirim file desain siap cetak atau desain sendiri 4 sisi (Depan, Belakang, Kanan, Kiri)." />
+  <title>KaosCraft Studio — Custom Kaos Polos & Jasa Sablon DTF Satuan</title>
+  <meta name="description" content="Pesan kaos custom sablon DTF satuan & partai tanpa minimum order. Bisa paket kaos lengkap atau bawa kaos sendiri (jasa sablon DTF saja) 4 sisi." />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -57,7 +57,7 @@
       <span class="hidden sm:inline text-slate-600">|</span>
       <span class="text-slate-200">100% Cotton Combed 20s / 24s / 30s</span>
       <span class="hidden md:inline text-slate-600">|</span>
-      <span class="hidden md:inline text-slate-200">Sablon DTF High-Res 4 Sisi (Depan, Belakang, Lengan)</span>
+      <span class="hidden md:inline text-amber-300 font-semibold">Bisa Bawa Kaos Sendiri (Jasa Sablon DTF Saja)</span>
     </div>
   </div>
 
@@ -129,6 +129,10 @@
         <i data-lucide="file-up" class="w-4 h-4 text-brand-600"></i>
         <span>Langsung Isi Form Order (Upload File)</span>
       </button>
+      <button type="button" onclick="openOrderFormWithOwnShirt()" class="flex items-center gap-2.5 w-full text-left py-2.5 px-3 rounded-xl text-sm font-semibold text-amber-800 bg-amber-50/70">
+        <i data-lucide="scissors" class="w-4 h-4 text-amber-600"></i>
+        <span>Jasa Sablon Saja (Bawa Kaos Sendiri)</span>
+      </button>
       <button type="button" onclick="openDesignStudioPage()" class="flex items-center gap-2.5 w-full text-left py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand-600">
         <i data-lucide="pen-tool" class="w-4 h-4 text-slate-400"></i>
         <span>Desain Sendiri</span>
@@ -155,7 +159,7 @@
         <div class="max-w-3xl mx-auto text-center space-y-5 sm:space-y-6">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs text-slate-800 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">
             <span class="w-2 h-2 rounded-full bg-brand-600"></span>
-            <span>Custom Kaos Satuan &amp; Partai • Tanpa Min. Order</span>
+            <span>Satuan &amp; Partai • Paket Kaos atau Bawa Kaos Sendiri</span>
           </div>
 
           <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-slate-900 tracking-tight leading-[1.12]">
@@ -163,7 +167,7 @@
           </h1>
 
           <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
-            Sudah punya desain siap cetak? <strong class="font-bold text-slate-900">Langsung isi form order dan unggah file Anda</strong>. Belum punya desain? Rancang mockup sendiri di <strong class="font-bold text-slate-900">Studio Desain 4 Sisi</strong> (Depan, Belakang, Sisi Kanan, Sisi Kiri).
+            Bisa pesan <strong class="font-bold text-slate-900">paket kaos Cotton Combed + sablon DTF</strong>, atau <strong class="font-bold text-slate-900">bawa kaos milik Anda sendiri (jasa sablon saja)</strong>. Unggah file siap cetak atau atur tata letak di Studio 4 Sisi.
           </p>
 
           <!-- Tombol Utama -->
@@ -181,8 +185,13 @@
             </a>
           </div>
 
-          <!-- Pintasan Size Chart -->
-          <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-0.5">
+          <!-- Pintasan Bawa Kaos Sendiri & Size Chart -->
+          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-0.5">
+            <button type="button" onclick="openOrderFormWithOwnShirt()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-amber-700 hover:text-amber-800 transition">
+              <i data-lucide="scissors" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>Punya Kaos Sendiri? Order Jasa Sablon Saja</span>
+            </button>
+            <span class="hidden sm:inline text-slate-300">•</span>
             <button type="button" onclick="openSizeChartModal()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
               <i data-lucide="ruler" class="w-3.5 h-3.5 text-brand-600"></i>
               <span>Panduan Ukuran (S–XXL)</span>
@@ -196,8 +205,8 @@
               <p class="text-[11px] sm:text-xs text-slate-500">Tanpa Minimal Order</p>
             </div>
             <div>
-              <p class="text-base sm:text-xl font-extrabold text-slate-900">10+ Warna</p>
-              <p class="text-[11px] sm:text-xs text-slate-500">Cotton Combed 20s–30s</p>
+              <p class="text-base sm:text-xl font-extrabold text-slate-900">Fleksibel</p>
+              <p class="text-[11px] sm:text-xs text-slate-500">Bisa Bawa Kaos Sendiri</p>
             </div>
             <div>
               <p class="text-base sm:text-xl font-extrabold text-slate-900">4 Sisi Cetak</p>
@@ -243,12 +252,12 @@
           </div>
 
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="layers" class="w-5 h-5"></i>
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
+              <i data-lucide="scissors" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">2 Jalur Pemesanan</p>
-              <p class="text-[11px] text-slate-500 truncate">Upload file / Studio 4 sisi</p>
+              <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Bisa Bawa Kaos Sendiri</p>
+              <p class="text-[11px] text-slate-500 truncate">Terima jasa sablon DTF saja</p>
             </div>
           </div>
         </div>
@@ -287,14 +296,14 @@
       <div id="catalogGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6"></div>
     </section>
 
-    <!-- 4. KEUNGGULAN SABLON DTF & PANDUAN UKURAN -->
+    <!-- 4. KEUNGGULAN SABLON DTF, JASA SABLON BAWA KAOS SENDIRI & PANDUAN UKURAN -->
     <section id="keunggulan-dtf" class="py-12 sm:py-16 bg-white border-y border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div class="max-w-2xl">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Standar Kualitas Produksi</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Spesialis Sablon DTF High-Resolution</h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Dicetak menggunakan tinta DTF CMYK + White pekat pada bahan 100% Cotton Combed dengan finishing heat-press presisi.</p>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Dicetak menggunakan tinta DTF CMYK + White pekat pada bahan 100% Cotton Combed maupun kaos milik Anda sendiri dengan finishing heat-press presisi.</p>
           </div>
 
           <button type="button" onclick="openSizeChartModal()"
@@ -345,6 +354,30 @@
             </p>
           </div>
         </div>
+
+        <!-- KARTU LAYANAN KHUSUS: BAWA KAOS SENDIRI / JASA SABLON DTF SAJA -->
+        <div class="rounded-3xl bg-gradient-to-r from-brand-50 via-emerald-50/70 to-amber-50/60 border border-brand-200/90 p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div class="space-y-2.5 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-brand-700 border border-brand-200 text-[11px] font-extrabold uppercase tracking-wider shadow-2xs">
+              <i data-lucide="scissors" class="w-3.5 h-3.5 text-brand-600"></i>
+              <span>Bisa Bawa Kaos Sendiri • Jasa Sablon DTF Saja</span>
+            </span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+              Sudah Punya Kaos Sendiri? Tinggal Sablon Saja Juga Bisa!
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Tidak wajib membeli kaos dari kami. Anda bebas membawa atau mengirimkan kaos polos, jersey, maupun seragam milik sendiri—kami siap cetak dan press sablon DTF mulai dari <strong>1 pcs</strong>. Mendukung bahan <strong>Cotton Combed/Carded, CVC, TC, Polyester, hingga Dryfit</strong> (tahan suhu press 160°C).
+            </p>
+          </div>
+
+          <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <button type="button" onclick="openOrderFormWithOwnShirt()"
+              class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm px-5 py-3.5 rounded-xl shadow-sm transition whitespace-nowrap">
+              <i data-lucide="scissors" class="w-4 h-4 text-brand-400 shrink-0"></i>
+              <span>Order Jasa Sablon Saja</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -354,14 +387,14 @@
         <div class="text-center max-w-2xl mx-auto mb-9">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Alur Pemesanan Online</span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Custom Kaos dalam 4 Langkah Mudah</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Fleksibel memilih langsung unggah file desain siap cetak atau merancang mockup sendiri di Studio 4 Sisi.</p>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Fleksibel memilih paket kaos dari kami atau bawa kaos sendiri, baik langsung unggah file desain maupun rancang di Studio 4 Sisi.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs">
             <div class="w-10 h-10 rounded-xl bg-slate-900 text-white font-extrabold flex items-center justify-center text-sm mb-4">01</div>
-            <h3 class="font-extrabold text-slate-900 text-base mb-1.5">Pilih Jalur Order</h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Klik <strong>Langsung Isi Form Order</strong> jika file siap cetak, atau <strong>Desain Sendiri</strong> untuk membuka Studio 4 Sisi.</p>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1.5">Pilih Paket atau Bawa Kaos</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Tentukan ingin pesan <strong>Paket Kaos + Sablon</strong> atau <strong>Bawa Kaos Sendiri (Jasa Sablon Saja)</strong> melalui Form Order.</p>
           </div>
 
           <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs">
@@ -395,7 +428,7 @@
             Mulai Buat Kaos Custom Anda Sekarang
           </h3>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Kirim file desain siap cetak Anda langsung melalui formulir atau rancang posisi sablon 4 sisi secara interaktif di Studio.
+            Kirim file desain siap cetak Anda langsung melalui formulir (bisa paket kaos lengkap atau bawa kaos sendiri) maupun rancang tata letak sablon 4 sisi secara interaktif.
           </p>
         </div>
 
@@ -420,7 +453,6 @@
 
   <!-- =========================================================
        HALAMAN 2: STUDIO DESAIN FULL LAYAR (4 SISI + PENDEK & PANJANG + MULTI-ZOOM)
-       (100% ASLI TANPA PERUBAHAN)
   ========================================================== -->
   <section id="designStudioView" class="hidden fixed inset-0 z-50 bg-white flex flex-col h-[100dvh] w-full overflow-hidden select-none">
 
@@ -781,14 +813,14 @@
     <!-- FORM UTAMA -->
     <form id="orderForm" novalidate class="space-y-6">
 
-      <!-- 1. WARNA & JUMLAH UKURAN -->
+      <!-- 1. JENIS LAYANAN, WARNA & JUMLAH UKURAN -->
       <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-7 shadow-2xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 font-extrabold text-sm flex items-center justify-center border border-brand-200 shrink-0">1</span>
             <div>
-              <h3 class="font-bold text-base sm:text-lg text-slate-900">Warna &amp; Rincian Jumlah Ukuran</h3>
-              <p class="text-xs text-slate-500">Tentukan jumlah pesanan per ukuran (S–XXL)</p>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900">Jenis Layanan, Warna &amp; Jumlah Ukuran</h3>
+              <p class="text-xs text-slate-500">Pilih paket kaos lengkap atau bawa kaos sendiri, lalu isi jumlah ukuran</p>
             </div>
           </div>
 
@@ -801,6 +833,43 @@
           </div>
         </div>
 
+        <!-- PILIHAN JENIS LAYANAN: PAKET KAOS+SABLON VS BAWA KAOS SENDIRI -->
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Jenis Layanan Produksi <span class="text-red-500">*</span></label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="servicePkgFullBtn" onclick="setOrderServiceType('full_package')"
+              class="text-left p-3.5 rounded-2xl border-2 border-brand-600 bg-brand-50/70 transition flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="shirt" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="font-extrabold text-sm text-slate-900">Paket Kaos + Sablon DTF</p>
+                <p class="text-xs text-slate-600 mt-0.5">Kaos Cotton Combed disediakan oleh KaosCraft</p>
+              </div>
+            </button>
+
+            <button type="button" id="servicePkgPrintOnlyBtn" onclick="setOrderServiceType('sablon_only')"
+              class="text-left p-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] hover:border-amber-400 transition flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="scissors" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="font-extrabold text-sm text-slate-900">Jasa Sablon Saja (Bawa Kaos Sendiri)</p>
+                <p class="text-xs text-slate-600 mt-0.5">Kaos polos/jersey disediakan sendiri oleh klien</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- Kotak Panduan Khusus Jika Klien Membawa Kaos Sendiri -->
+          <div id="ownShirtNoticeBox" class="hidden mt-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed flex items-start gap-2.5">
+            <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-extrabold">Ketentuan Jasa Sablon DTF (Bawa Kaos Sendiri):</p>
+              <p class="mt-0.5 text-amber-900">Pastikan kaos milik Anda berbahan tahan panas mesin press 160°C (Cotton Combed/Carded, CVC, TC, Polyester, atau Dryfit). Kaos dapat diantar langsung ke workshop atau dikirim via kurir setelah konfirmasi dengan Admin.</p>
+            </div>
+          </div>
+        </div>
+
         <div class="mb-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <label class="text-sm font-semibold text-slate-700">Warna Kaos <span class="text-red-500">*</span></label>
@@ -809,7 +878,7 @@
 
           <div id="formColorSwatches" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 mb-3"></div>
 
-          <input type="text" id="customColorInput" placeholder="Atau ketik nama warna custom lainnya di sini..."
+          <input type="text" id="customColorInput" placeholder="Atau ketik nama warna custom / keterangan kaos sendiri di sini..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600 transition" />
         </div>
 
@@ -993,7 +1062,7 @@
 
         <div>
           <label for="designNotes" class="block text-sm font-semibold text-slate-700 mb-1.5">Catatan Tambahan Sablon DTF</label>
-          <textarea id="designNotes" rows="2" placeholder="Contoh: Bahan Combed 24s, logo dada kiri 8x8 cm, tulisan punggung warna putih..."
+          <textarea id="designNotes" rows="2" placeholder="Contoh: Bawa kaos sendiri bahan Combed 24s warna hitam, logo dada kiri 8x8 cm, tulisan punggung warna putih..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600 transition"></textarea>
         </div>
       </div>
@@ -1054,8 +1123,8 @@
               <div class="h-full p-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] peer-checked:bg-brand-50 peer-checked:border-brand-600 transition flex items-start gap-3">
                 <i data-lucide="store" class="w-5 h-5 text-brand-600 shrink-0 mt-0.5"></i>
                 <div>
-                  <p class="font-bold text-sm text-slate-900">Ambil Sendiri</p>
-                  <p class="text-xs text-slate-500 mt-0.5">Ambil langsung di workshop tanpa biaya ongkir</p>
+                  <p class="font-bold text-sm text-slate-900">Ambil Sendiri / Antar Kaos</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Ambil langsung atau titip kaos di workshop tanpa ongkir</p>
                 </div>
               </div>
             </label>
@@ -1110,7 +1179,7 @@
         <ul class="space-y-2 text-xs sm:text-sm text-slate-600 bg-[#F8FAFC] p-4 rounded-xl border border-slate-200 mb-5">
           <li class="flex items-start gap-2.5">
             <i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
-            <span><strong>Kesesuaian Desain &amp; Ukuran:</strong> Pastikan posisi cetak, warna kaos, dan jumlah ukuran (S–XXL) sudah tepat.</span>
+            <span><strong>Kesesuaian Desain &amp; Ukuran:</strong> Pastikan posisi cetak, jenis layanan (paket kaos atau bawa kaos sendiri), dan jumlah ukuran (S–XXL) sudah tepat.</span>
           </li>
           <li class="flex items-start gap-2.5">
             <i data-lucide="check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
@@ -1216,17 +1285,17 @@
             <span>KaosCraft Studio</span>
           </div>
           <p class="text-xs leading-relaxed text-slate-500">
-            Spesialis kaos polos Cotton Combed dan sablon DTF High-Res satuan maupun partai besar. Kirim file desain siap cetak atau desain sendiri di Studio 4 Sisi.
+            Spesialis kaos polos Cotton Combed dan jasa sablon DTF High-Res satuan maupun partai besar. Bisa paket kaos lengkap atau bawa kaos sendiri.
           </p>
         </div>
 
         <div class="space-y-2">
-          <h4 class="text-slate-900 font-extrabold text-xs uppercase tracking-wider">Produk Sablon DTF</h4>
+          <h4 class="text-slate-900 font-extrabold text-xs uppercase tracking-wider">Produk &amp; Jasa Sablon DTF</h4>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><button type="button" onclick="openStorefrontPage('katalog')" class="hover:text-brand-600 transition">Cotton Combed 30s + DTF</button></li>
             <li><button type="button" onclick="openStorefrontPage('katalog')" class="hover:text-brand-600 transition">Cotton Combed 24s + DTF</button></li>
             <li><button type="button" onclick="openStorefrontPage('katalog')" class="hover:text-brand-600 transition">Kaos Lengan Panjang + DTF</button></li>
-            <li><button type="button" onclick="openStorefrontPage('katalog')" class="hover:text-brand-600 transition">Heavyweight Combed 20s + DTF</button></li>
+            <li><button type="button" onclick="openOrderFormWithOwnShirt()" class="hover:text-brand-600 font-semibold text-brand-700 transition">Jasa Sablon DTF (Bawa Kaos Sendiri)</button></li>
           </ul>
         </div>
 
@@ -1252,7 +1321,7 @@
 
       <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <p>&copy; 2026 KaosCraft Studio. Spesialis Kaos &amp; Sablon DTF.</p>
-        <p>Satuan • Komunitas • Merchandise • Event</p>
+        <p>Satuan • Komunitas • Jasa Sablon Bawa Kaos Sendiri</p>
       </div>
     </div>
   </footer>
@@ -1412,6 +1481,55 @@
       <p class="text-xs text-slate-500 leading-relaxed">Mohon tunggu sebentar, jangan tutup halaman ini hingga diarahkan ke WhatsApp Admin.</p>
     </div>
   </div>
+
+  <!-- =========================================================
+       HELPER LAYANAN BAWA KAOS SENDIRI (TERINTEGRASI KE FORM ORDER)
+  ========================================================== -->
+  <script>
+    function setOrderServiceType(mode) {
+      const fullBtn = document.getElementById("servicePkgFullBtn");
+      const printOnlyBtn = document.getElementById("servicePkgPrintOnlyBtn");
+      const noticeBox = document.getElementById("ownShirtNoticeBox");
+      const customColorInput = document.getElementById("customColorInput");
+      const activeColorLabel = document.getElementById("activeColorLabel");
+      const OWN_SHIRT_TAG = "Bawa Kaos Sendiri (Jasa Sablon DTF Saja)";
+
+      if (mode === "sablon_only") {
+        if (fullBtn) {
+          fullBtn.className = "text-left p-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] hover:border-brand-500 transition flex items-start gap-3";
+        }
+        if (printOnlyBtn) {
+          printOnlyBtn.className = "text-left p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50/80 transition flex items-start gap-3";
+        }
+        if (noticeBox) noticeBox.classList.remove("hidden");
+        if (customColorInput && !customColorInput.value.trim()) {
+          customColorInput.value = OWN_SHIRT_TAG;
+        }
+        if (activeColorLabel) activeColorLabel.textContent = "Kaos Bawa Sendiri";
+      } else {
+        if (fullBtn) {
+          fullBtn.className = "text-left p-3.5 rounded-2xl border-2 border-brand-600 bg-brand-50/70 transition flex items-start gap-3";
+        }
+        if (printOnlyBtn) {
+          printOnlyBtn.className = "text-left p-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] hover:border-amber-400 transition flex items-start gap-3";
+        }
+        if (noticeBox) noticeBox.classList.add("hidden");
+        if (customColorInput && customColorInput.value.trim() === OWN_SHIRT_TAG) {
+          customColorInput.value = "";
+        }
+        if (activeColorLabel && typeof state !== "undefined" && state.selectedColor) {
+          activeColorLabel.textContent = state.selectedColor;
+        }
+      }
+    }
+
+    function openOrderFormWithOwnShirt() {
+      if (typeof openOrderFormPage === "function") {
+        openOrderFormPage();
+      }
+      setOrderServiceType("sablon_only");
+    }
+  </script>
 
   <!-- =========================================================
        APPLICATION SCRIPTS (MODULAR & BERURUTAN)

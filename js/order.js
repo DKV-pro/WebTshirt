@@ -1,6 +1,3 @@
-// =========================================================
-// FORMULIR ORDER, MATRIKS UKURAN, UPLOAD FILE, GAS & WHATSAPP
-// =========================================================
 function updateOrderSummaryCardMode() {
   const hasStudioDesign = hasAnyStudioArtwork();
   const thumbEl = document.getElementById("orderSummaryThumb");
@@ -8,7 +5,6 @@ function updateOrderSummaryCardMode() {
   const badgeEl = document.getElementById("orderSummaryBadge");
   const titleEl = document.getElementById("orderSummaryTitle");
   const infoEl = document.getElementById("orderSummaryPrintInfo");
-  const btnLabelEl = document.getElementById("orderSummaryStudioBtnLabel");
 
   if (hasStudioDesign) {
     const activeSidesText = getSelectedPrintSidesList().join(", ");
@@ -18,10 +14,9 @@ function updateOrderSummaryCardMode() {
     thumbEl.classList.remove("hidden");
     directIconEl.classList.add("hidden");
 
-    badgeEl.textContent = "Desain Studio Siap Cetak DTF";
+    badgeEl.textContent = "Desain Sendiri • Siap Cetak DTF";
     titleEl.textContent = `Kaos ${state.selectedColor} • ${sleeveLabel}`;
     infoEl.textContent = `Metode: Sablon DTF • Sisi: ${activeSidesText}`;
-    btnLabelEl.textContent = "Ubah Desain di Studio";
   } else {
     thumbEl.classList.add("hidden");
     directIconEl.classList.remove("hidden");
@@ -29,7 +24,6 @@ function updateOrderSummaryCardMode() {
     badgeEl.textContent = "Mode Order Langsung • Kirim File Desain";
     titleEl.textContent = "Sudah Punya File Desain Siap Cetak?";
     infoEl.textContent = "Isi rincian ukuran di bawah dan unggah file desain Anda pada Bagian 2 (PNG, JPG, SVG, atau PDF).";
-    btnLabelEl.textContent = "Buka Studio Desain";
   }
 }
 

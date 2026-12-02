@@ -1,11 +1,6 @@
 // =========================================================
-// PENGENDALI UTAMA: INISIALISASI, HERO SHOWCASE, KATALOG DRIVE, ROUTING & MODAL
+// PENGENDALI UTAMA: KATALOG GOOGLE DRIVE, ROUTING 3 HALAMAN & MODAL
 // =========================================================
-const heroPreviewImages = {
-  short: null,
-  long: null
-};
-
 const catalogCardColorSelection = {};
 let liveCatalogProducts = [];
 let isCatalogLoading = true;
@@ -13,7 +8,6 @@ let catalogLoadError = "";
 
 document.addEventListener("DOMContentLoaded", () => {
   preloadLocalRealMockupPhotos();
-  initHeroCititexShowcase();
   renderCatalogGrid("all");
   loadCatalogFromGAS();
   renderStudioProductSelectors();
@@ -109,153 +103,7 @@ function hideMobileMenu() {
 }
 
 // =========================================================
-// HERO INTERACTIVE SHOWCASE (LIVE WARNA & MODEL LENGAN)
-// =========================================================
-function initHeroCititexShowcase() {
-  ["short", "long"].forEach(sleeveType => {
-    const src = REAL_MOCKUP_ASSET_PATHS[sleeveType].front;
-    const img = new Image();
-    img.onload = () => {
-      heroPreviewImages[sleeveType] = img;
-      renderHeroCititexCanvas();
-    };
-    img.onerror = () => {
-      const fallbackSrc = src.replace("./assets/", "./");
-      const fb = new Image();
-      fb.onload = () => {
-        heroPreviewImages[sleeveType] = fb;
-        renderHeroCititexCanvas();
-      };
-      fb.onerror = () => {};
-      fb.src = fallbackSrc;
-    };
-    img.src = src;
-  });
-
-  renderHeroColorSwatches();
-  syncHeroShowcaseUI();
-  renderHeroCititexCanvas();
-}
-
-function renderHeroColorSwatches() {
-  const container = document.getElementById("heroColorSwatches");
-  if (!container) return;
-
-  container.innerHTML = TSHIRT_COLORS.map(c => {
-    const isSelected = c.name === state.selectedColor;
-    return `
-      <button
-        type="button"
-        onclick="selectHeroPreviewColor('${c.name}', '${c.hex}')"
-        title="${c.name}"
-        aria-label="Pilih warna ${c.name}"
-        data-hero-color="${c.name}"
-        class="hero-swatch-btn cititex-swatch-dot w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 ${
-          isSelected ? "ring-2 ring-offset-2 ring-slate-900 scale-110" : "opacity-90 hover:opacity-100"
-        }"
-        style="background-color:${c.hex}; border: 1.5px solid ${c.border};">
-      </button>
-    `;
-  }).join("");
-}
-
-function selectHeroPreviewColor(colorName, hexCode) {
-  selectColor(colorName, hexCode);
-  syncHeroShowcaseUI();
-  renderHeroCititexCanvas();
-}
-
-function setHeroPreviewSleeve(sleeveType) {
-  setStudioSleeve(sleeveType);
-  syncHeroShowcaseUI();
-  renderHeroCititexCanvas();
-}
-
-function syncHeroShowcaseUI() {
-  const activeColorEl = document.getElementById("heroActiveColorName");
-  if (activeColorEl) activeColorEl.textContent = state.selectedColor;
-
-  const activeSleeveEl = document.getElementById("heroActiveSleeveLabel");
-  if (activeSleeveEl) {
-    activeSleeveEl.textContent = state.studio.sleeve === "long" ? "Lengan Panjang" : "Lengan Pendek";
-  }
-
-  const shortBtn = document.getElementById("heroSleeveShortBtn");
-  const longBtn = document.getElementById("heroSleeveLongBtn");
-  if (shortBtn && longBtn) {
-    const isShort = state.studio.sleeve === "short";
-    shortBtn.className = isShort
-      ? "px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white shadow-2xs transition"
-      : "px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
-    longBtn.className = !isShort
-      ? "px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white shadow-2xs transition"
-      : "px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
-  }
-
-  document.querySelectorAll(".hero-swatch-btn").forEach(btn => {
-    const isMatch = btn.getAttribute("data-hero-color") === state.selectedColor;
-    btn.classList.toggle("ring-2", isMatch);
-    btn.classList.toggle("ring-offset-2", isMatch);
-    btn.classList.toggle("ring-slate-900", isMatch);
-    btn.classList.toggle("scale-110", isMatch);
-  });
-}
-
-function renderHeroCititexCanvas() {
-  const canvas = document.getElementById("heroPreviewCanvas");
-  const fallbackImg = document.getElementById("heroFallbackImg");
-  if (!canvas) return;
-
-  const sleeveType = state.studio.sleeve || "short";
-  const photo =
-    heroPreviewImages[sleeveType] ||
-    (state.studio.front && state.studio.front.realPhotos[sleeveType].img);
-
-  if (!photo) {
-    canvas.classList.add("hidden");
-    if (fallbackImg) fallbackImg.classList.remove("hidden");
-    return;
-  }
-
-  canvas.classList.remove("hidden");
-  if (fallbackImg) fallbackImg.classList.add("hidden");
-
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
-  const shirtHex = state.selectedColorHex || "#C9735B";
-  const darkShirt = typeof isColorDark === "function" ? isColorDark(shirtHex) : false;
-
-  const pad = 26;
-  const maxBox = W - pad * 2;
-  const ratio = Math.min(maxBox / (photo.naturalWidth || 1), maxBox / (photo.naturalHeight || 1));
-  const drawW = photo.naturalWidth * ratio;
-  const drawH = photo.naturalHeight * ratio;
-  const drawX = (W - drawW) / 2;
-  const drawY = (H - drawH) / 2;
-
-  ctx.clearRect(0, 0, W, H);
-  ctx.save();
-  ctx.drawImage(photo, drawX, drawY, drawW, drawH);
-
-  ctx.globalCompositeOperation = "source-atop";
-  ctx.fillStyle = shirtHex;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.globalCompositeOperation = "multiply";
-  ctx.globalAlpha = darkShirt ? 0.80 : 1.0;
-  ctx.drawImage(photo, drawX, drawY, drawW, drawH);
-
-  if (darkShirt) {
-    ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = 0.14;
-    ctx.drawImage(photo, drawX, drawY, drawW, drawH);
-  }
-  ctx.restore();
-}
-
-// =========================================================
-// KATALOG PRODUK LIVE GOOGLE DRIVE (TANPA TOMBOL STUDIO TAMBAHAN)
+// KATALOG PRODUK LIVE GOOGLE DRIVE (TANPA DATA DUMMY)
 // =========================================================
 function filterCatalog(category) {
   state.activeCatalogFilter = category;
@@ -526,9 +374,6 @@ function openStorefrontPage(targetSectionId = null, pushHash = true) {
   document.getElementById("designStudioView").classList.add("hidden");
   document.getElementById("orderPageView").classList.add("hidden");
   document.getElementById("storefrontView").classList.remove("hidden");
-
-  syncHeroShowcaseUI();
-  renderHeroCititexCanvas();
 
   if (pushHash) {
     const newUrl = targetSectionId ? `#${targetSectionId}` : window.location.pathname + window.location.search;

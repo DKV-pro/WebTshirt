@@ -1,51 +1,94 @@
+/* KaosCraft DTF — Design System Adopsi Cititex */
+:root {
+  --bg-page: #ffffff;
+  --bg-subtle: #fafafa;
+  --bg-card: #f4f5f5;
+  --border-light: #e6e6e6;
+  --text-primary: #2f3133;
+  --text-secondary: #64686d;
+  --accent-gold: #f9bc0b;
+  --footer-dark: #1d1e1f;
+}
+
 body {
-  background-color: #F8FAFC;
-  color: #0F172A;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
 }
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+
+.font-dm-sans {
+  font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
 }
-input[type="number"] {
-  -moz-appearance: textfield;
-}
-.no-scrollbar::-webkit-scrollbar {
+
+/* Sembunyikan scrollbar horizontal agar slider bersih seperti Cititex */
+.scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
-.no-scrollbar {
+.scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-@keyframes modalPop {
-  from { opacity: 0; transform: scale(0.95) translateY(8px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+
+/* Garis pelangi atas footer (adopsi langsung dari html.txt) */
+@keyframes rainbow-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
 }
-.animate-modal-pop {
-  animation: modalPop 0.2s ease-out forwards;
+
+.rainbow-top-bar {
+  height: 5px;
+  min-height: 5px;
+  background: linear-gradient(
+    90deg,
+    #ef4444,
+    #eab308,
+    #22c55e,
+    #3b82f6,
+    #a855f7,
+    #ef4444,
+    #eab308,
+    #22c55e,
+    #3b82f6,
+    #a855f7,
+    #ef4444
+  );
+  background-size: 200% 100%;
+  animation: rainbow-flow 8s linear infinite;
 }
-@keyframes sheetSlideUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+
+/* Animasi pulse lembut untuk tombol bantuan tanda tanya (?) */
+@keyframes helpPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 25px -5px rgba(47, 49, 51, 0.45);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 8px rgba(249, 188, 11, 0.25);
+  }
 }
-.animate-sheet-up {
-  animation: sheetSlideUp 0.18s ease-out forwards;
+
+.help-pulse-btn {
+  animation: helpPulse 2.4s ease-in-out infinite;
 }
-@keyframes questionMiniPopup {
-  0%, 100% { transform: translateY(0) scale(1); }
-  18% { transform: translateY(-3px) scale(1.1); }
-  32% { transform: translateY(0) scale(0.97); }
-  45% { transform: translateY(-2px) scale(1.04); }
-  60% { transform: translateY(0) scale(1); }
+
+/* Kartu katalog: 2 item per layar pada mobile, 4 kolom proporsional pada desktop */
+.product-slide-card {
+  flex: 0 0 calc(50% - 6px);
+  min-width: calc(50% - 6px);
+  scroll-snap-align: start;
 }
-@keyframes bubbleFloat {
-  0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
-  50% { opacity: 1; transform: translateY(-2.5px) scale(1.05); }
+
+@media (min-width: 768px) {
+  .product-slide-card {
+    flex: 0 0 calc(33.333% - 12px);
+    min-width: calc(33.333% - 12px);
+  }
 }
-.animate-question-pop {
-  animation: questionMiniPopup 2.6s ease-in-out infinite;
-}
-.animate-help-bubble {
-  animation: bubbleFloat 2.4s ease-in-out infinite;
+
+@media (min-width: 1280px) {
+  .product-slide-card {
+    flex: 0 0 calc(25% - 15px);
+    min-width: calc(25% - 15px);
+  }
 }

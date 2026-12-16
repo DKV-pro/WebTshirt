@@ -1,510 +1,337 @@
-// =========================================================
-// PENGENDALI UTAMA: KATALOG GOOGLE DRIVE, ROUTING 3 HALAMAN & MODAL
-// =========================================================
-const catalogCardColorSelection = {};
-let liveCatalogProducts = [];
-let isCatalogLoading = true;
-let catalogLoadError = "";
+function navigateTo(view) {
+  const homeEl = document.getElementById('viewHome');
+  const orderEl = document.getElementById('viewOrder');
+  if (view === 'order') {
+    homeEl.classList.add('hidden');
+    orderEl.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    orderEl.classList.add('hidden');
+    homeEl.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
 
-document.addEventListener("DOMContentLoaded", () => {
-  preloadLocalRealMockupPhotos();
-  renderCatalogGrid("all");
-  loadCatalogFromGAS();
-  renderStudioProductSelectors();
-  renderClipartGrid();
-  renderOrderColorSwatches();
-  renderSizeMatrices();
-  setupPrintSideListeners();
-  setupStudioCanvasEvents();
-  setupDropzone();
-  setupCurrencyFormatters();
-  setupValidationAndSubmit();
-  setupMobileMenu();
-  setupRouting();
-  applyCanvasZoomTransform();
-  updateStudioStatusUI();
-  renderTshirtCanvas(true);
-  lucide.createIcons();
-});
+function toggleMobileSearch(forceState) {
+  const overlay = document.getElementById('mobileSearchOverlay');
+  const isOpen = !overlay.classList.contains('-translate-y-full');
+  const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+  if (nextState) {
+    overlay.classList.remove('-translate-y-full', 'pointer-events-none');
+    document.getElementById('mobileSearchInput').focus();
+  } else {
+    overlay.classList.add('-translate-y-full', 'pointer-events-none');
+  }
+}
 
-// =========================================================
-// SINKRONISASI KATALOG LANGSUNG DARI GOOGLE DRIVE & SPREADSHEET
-// =========================================================
-async function loadCatalogFromGAS() {
-  isCatalogLoading = true;
-  catalogLoadError = "";
-  renderCatalogGrid(state.activeCatalogFilter || "all");
+function toggleMobileMenu(forceState) {
+  const drawer = document.getElementById('mobileDrawer');
+  const nextState = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+  drawer.classList.toggle('hidden', !nextState);
+}
 
-  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "URL_WEB_APP_GAS_ANDA") {
-    isCatalogLoading = false;
-    liveCatalogProducts = [];
-    catalogLoadError = "URL_NOT_SET";
-    renderCatalogGrid(state.activeCatalogFilter || "all");
-    return;
+/* Hero Slider Controls */
+function goHeroSlide(index) {
+  AppState.heroSlideIndex = index;
+  const track = document.getElementById('heroTrack');
+  if (track) track.style.transform = `translateX(-${index * 100}%)`;
+  document.querySelectorAll('.hero-dot').forEach((dot, i) => {
+    dot.className = i === index
+      ? 'hero-dot h-2.5 w-7 rounded-full bg-white transition-all cursor-pointer'
+      : 'hero-dot h-2.5 w-2.5 rounded-full bg-white/40 transition-all cursor-pointer';
+  });
+}
+function nextHeroSlide() {
+  goHeroSlide((AppState.heroSlideIndex + 1) % 2);
+}
+function prevHeroSlide() {
+  goHeroSlide((AppState.heroSlideIndex + 1) % 2);
+}
+
+/* Sinkronisasi Data dari Google Apps Script (Anti-Cache & Real-Time) */
+function setSyncIndicator(state, text) {
+  const dot = document.getElementById('syncStatusDot');
+  const label = document.getElementById('syncStatusText');
+  const mobLabel = document.getElementById('mobileSyncText');
+  if (label) label.textContent = text;
+  if (mobLabel) mobLabel.textContent = text;
+  if (dot) {
+    dot.className = state === 'syncing'
+      ? 'inline-block w-2 h-2 rounded-full bg-[#F9BC0B] animate-ping'
+      : state === 'error'
+        ? 'inline-block w-2 h-2 rounded-full bg-[#e23434]'
+        : 'inline-block w-2 h-2 rounded-full bg-emerald-500';
+  }
+}
+
+async function fetchSyncedStoreData(forceFresh = false) {
+  // 1. Tampilkan cache lokal lebih dulu agar layar instan tanpa menunggu
+  if (!forceFresh) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(APP_CONFIG.CACHE_KEY));
+      if (cached && Array.isArray(cached.catalog)) {
+        applyStorePayload(cached);
+      }
+    } catch (e) {}
   }
 
+  // 2. Ambil data terbaru langsung dari Google Drive + Google Sheets
+  setSyncIndicator('syncing', 'Menyinkronkan Drive & Sheets...');
   try {
-    const res = await fetch(`${GAS_WEB_APP_URL}?action=getCatalog&_t=${Date.now()}`);
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
+    const url = `${APP_CONFIG.GAS_WEB_APP_URL}?action=getAll&_t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
     const data = await res.json();
 
-    if (data && data.status === "success" && Array.isArray(data.catalog)) {
-      liveCatalogProducts = data.catalog;
-      isCatalogLoading = false;
-      catalogLoadError = "";
-      renderCatalogGrid(state.activeCatalogFilter || "all");
+    if (data.status === 'success') {
+      localStorage.setItem(APP_CONFIG.CACHE_KEY, JSON.stringify(data));
+      applyStorePayload(data);
+      const timeLabel = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      setSyncIndicator('ok', `Tersinkronisasi (${timeLabel} WIB)`);
     } else {
-      throw new Error(data && data.message ? data.message : "Format data katalog tidak valid");
+      throw new Error(data.message || 'Gagal sinkronisasi');
     }
   } catch (err) {
-    console.error("Gagal memuat katalog dari Google Drive:", err);
-    liveCatalogProducts = [];
-    isCatalogLoading = false;
-    catalogLoadError = "FETCH_ERROR";
-    renderCatalogGrid(state.activeCatalogFilter || "all");
+    console.error('Sync error:', err);
+    setSyncIndicator('error', 'Mode Offline / Periksa URL GAS');
+    document.getElementById('catalogSkeleton').classList.add('hidden');
+    if (AppState.catalog.length === 0) {
+      document.getElementById('catalogEmptyState').classList.remove('hidden');
+    }
   }
 }
 
-function formatCatalogPriceDisplay(rawPrice) {
-  if (typeof rawPrice === "number" && !isNaN(rawPrice)) {
-    return "Rp " + Math.round(rawPrice).toLocaleString("id-ID");
+function forceSyncCatalog() {
+  fetchSyncedStoreData(true);
+}
+
+function applyStorePayload(data) {
+  if (data.settings) {
+    AppState.settings = { ...AppState.settings, ...data.settings };
+    applyDynamicSettings();
   }
-  const str = String(rawPrice || "").replace(/^Mulai\s+/i, "").trim();
-  if (!str) return "Rp 65.000";
-  const digits = str.replace(/\D/g, "");
-  if (!digits) return str;
-  return "Rp " + parseInt(digits, 10).toLocaleString("id-ID");
+  AppState.categories = Array.isArray(data.categories) ? data.categories : [];
+  AppState.catalog = Array.isArray(data.catalog) ? data.catalog : [];
+
+  document.getElementById('catalogSkeleton').classList.add('hidden');
+  renderDynamicCategories();
+  renderCatalogItems();
+  recalculateOrder();
 }
 
-function handleCatalogImageFallback(imgEl, fileId) {
-  const step = imgEl.getAttribute("data-fallback-step") || "0";
-  if (step === "0" && fileId) {
-    imgEl.setAttribute("data-fallback-step", "1");
-    imgEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
-    return;
-  }
-  imgEl.onerror = null;
-  imgEl.src = "https://placehold.co/800x1000/e2e8f0/475569?text=Foto+Produk+DTF";
-}
+function applyDynamicSettings() {
+  const s = AppState.settings;
+  const cleanWa = (s.no_wa || '6281234567890').replace(/[^0-9]/g, '');
+  const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent('Halo Admin ' + s.nama_toko + ', saya ingin tanya seputar sablon DTF.')}`;
 
-function setupMobileMenu() {
-  const btn = document.getElementById("mobileMenuBtn");
-  const menu = document.getElementById("mobileMenu");
-  if (btn && menu) {
-    btn.addEventListener("click", () => menu.classList.toggle("hidden"));
-  }
-}
-
-function hideMobileMenu() {
-  const menu = document.getElementById("mobileMenu");
-  if (menu) menu.classList.add("hidden");
-}
-
-// =========================================================
-// KATALOG PRODUK LIVE GOOGLE DRIVE (TANPA DATA DUMMY)
-// =========================================================
-function filterCatalog(category) {
-  state.activeCatalogFilter = category;
-  document.querySelectorAll(".catalog-filter-btn").forEach(btn => {
-    const isActive = btn.getAttribute("data-filter") === category;
-    btn.className = isActive
-      ? "catalog-filter-btn px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap transition shadow-2xs"
-      : "catalog-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-slate-400 hover:text-slate-900 whitespace-nowrap transition";
+  const mapText = {
+    brandNameMobile: s.nama_toko,
+    brandNameDesktop: s.nama_toko,
+    footerBrandName: s.nama_toko,
+    footerCopyrightBrand: s.nama_toko,
+    footerDescription: s.deskripsi_footer,
+    footerAddress: 'Alamat: ' + s.alamat,
+    footerHours: 'Jam Buka: ' + s.jam_buka
+  };
+  Object.entries(mapText).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && val) el.textContent = val;
   });
-  renderCatalogGrid(category);
-}
 
-function selectCatalogCardColor(productId, colorName, colorHex, evt) {
-  if (evt) evt.stopPropagation();
-  catalogCardColorSelection[productId] = { name: colorName, hex: colorHex };
+  const headerHours = document.querySelector('#headerHours span');
+  if (headerHours) headerHours.textContent = s.jam_buka;
 
-  const labelEl = document.getElementById(`cardColorName_${productId}`);
-  if (labelEl) labelEl.textContent = colorName;
+  const headerLoc = document.querySelector('#headerLocation span');
+  if (headerLoc) headerLoc.textContent = s.alamat;
 
-  const pillDotEl = document.getElementById(`cardColorDot_${productId}`);
-  if (pillDotEl) pillDotEl.style.backgroundColor = colorHex;
-
-  document.querySelectorAll(`.card-swatch-${productId}`).forEach(btn => {
-    const isMatch = btn.getAttribute("data-swatch-name") === colorName;
-    btn.classList.toggle("ring-2", isMatch);
-    btn.classList.toggle("ring-offset-1", isMatch);
-    btn.classList.toggle("ring-slate-900", isMatch);
-    btn.classList.toggle("scale-110", isMatch);
+  ['headerWaLink', 'footerWaLink'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = waHref;
   });
 }
 
-function renderCatalogGrid(category) {
-  const grid = document.getElementById("catalogGrid");
-  if (!grid) return;
+function renderDynamicCategories() {
+  const grid = document.getElementById('categoryVisualGrid');
+  const pillsDesktop = document.getElementById('categoryFilterPills');
+  const pillsMobile = document.getElementById('categoryFilterPillsMobile');
+  const countLabel = document.getElementById('categoryCountLabel');
 
-  if (isCatalogLoading) {
-    grid.innerHTML = Array.from({ length: 4 }).map(() => `
-      <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col animate-pulse">
-        <div class="aspect-[4/5] bg-slate-200/80 flex items-center justify-center">
-          <div class="text-center px-4">
-            <div class="w-8 h-8 rounded-full border-2 border-slate-400 border-t-transparent animate-spin mx-auto mb-2"></div>
-            <p class="text-[11px] font-semibold text-slate-500">Memuat foto dari Drive...</p>
-          </div>
+  const cats = AppState.categories;
+  if (countLabel) countLabel.textContent = `${cats.length} Kategori • ${AppState.catalog.length} Produk`;
+
+  // Kartu kategori persegi ala Cititex
+  if (grid) {
+    grid.innerHTML = cats.map(cat => `
+      <li onclick="selectCategoryAndScroll('${cat.name}')" class="flex flex-col gap-3 shrink-0 w-[140px] md:w-[190px] xl:flex-1 cursor-pointer group">
+        <div class="w-full aspect-square rounded-[8px] overflow-hidden bg-[#F4F5F5] border border-[#ECEDEE]">
+          <img src="${cat.thumbnail}" alt="${cat.name}" loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=75'"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
         </div>
-        <div class="p-4 space-y-3">
-          <div class="flex gap-1.5">
-            <span class="w-4 h-4 rounded-full bg-slate-200"></span>
-            <span class="w-4 h-4 rounded-full bg-slate-200"></span>
-            <span class="w-4 h-4 rounded-full bg-slate-200"></span>
-          </div>
-          <div class="h-4 bg-slate-200 rounded w-3/4"></div>
-          <div class="h-3 bg-slate-200 rounded w-full"></div>
-          <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
-            <div class="h-5 bg-slate-200 rounded w-24"></div>
-            <div class="h-4 bg-slate-200 rounded w-14"></div>
-          </div>
-          <div class="h-9 bg-slate-200 rounded-xl w-full"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-[13px] xl:text-[18px] text-[#2F3133] font-medium">${cat.name}</h3>
+          <span class="text-xs text-[#64686D]">${cat.count}</span>
         </div>
-      </div>
-    `).join("");
+      </li>
+    `).join('');
+  }
+
+  // Filter Pills
+  const allNames = ['Semua', ...cats.map(c => c.name)];
+  const pillHtml = allNames.map(name => {
+    const active = AppState.selectedCategory.toLowerCase() === name.toLowerCase();
+    return `<button type="button" onclick="selectCategoryAndScroll('${name}')"
+      class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+        active ? 'bg-[#2F3133] text-white' : 'bg-[#F4F5F5] text-[#64686D] hover:text-[#2F3133]'
+      }">${name}</button>`;
+  }).join('');
+
+  if (pillsDesktop) pillsDesktop.innerHTML = pillHtml;
+  if (pillsMobile) pillsMobile.innerHTML = pillHtml;
+}
+
+function selectCategoryAndScroll(categoryName) {
+  AppState.selectedCategory = categoryName;
+  navigateTo('home');
+  renderDynamicCategories();
+  renderCatalogItems();
+  const sec = document.getElementById('katalogSection');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function handleSearch(query) {
+  AppState.searchQuery = query.trim().toLowerCase();
+  renderCatalogItems();
+}
+
+function scrollCatalog(direction) {
+  const container = document.getElementById('catalogContainer');
+  if (!container) return;
+  container.scrollBy({ left: direction * 680, behavior: 'smooth' });
+}
+
+function renderCatalogItems() {
+  const container = document.getElementById('catalogContainer');
+  const emptyState = document.getElementById('catalogEmptyState');
+  const heading = document.getElementById('catalogHeading');
+  if (!container) return;
+
+  const filtered = AppState.catalog.filter(item => {
+    const matchCat = AppState.selectedCategory === 'Semua' ||
+      item.category.toLowerCase() === AppState.selectedCategory.toLowerCase();
+    const matchQuery = !AppState.searchQuery ||
+      item.name.toLowerCase().includes(AppState.searchQuery) ||
+      item.category.toLowerCase().includes(AppState.searchQuery) ||
+      item.description.toLowerCase().includes(AppState.searchQuery);
+    return matchCat && matchQuery;
+  });
+
+  if (heading) {
+    heading.textContent = AppState.selectedCategory === 'Semua'
+      ? 'Koleksi Kaus & Sablon DTF'
+      : `Kategori: ${AppState.selectedCategory}`;
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    emptyState.classList.remove('hidden');
     return;
   }
 
-  if (catalogLoadError === "URL_NOT_SET") {
-    grid.innerHTML = `
-      <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-amber-200">
-        <p class="text-sm font-extrabold text-slate-800">Koneksi Google Drive Belum Dihubungkan</p>
-        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Masukkan URL Web App Google Apps Script Anda pada variabel <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-700">GAS_WEB_APP_URL</code> di file <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-700">js/config.js</code>.</p>
-      </div>
-    `;
-    return;
-  }
+  emptyState.classList.add('hidden');
 
-  if (catalogLoadError === "FETCH_ERROR") {
-    grid.innerHTML = `
-      <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-slate-200">
-        <p class="text-sm font-extrabold text-slate-800">Gagal Memuat Katalog dari Google Drive</p>
-        <p class="text-xs text-slate-500 mt-1">Pastikan deployment Google Apps Script diatur ke akses "Siapa saja (Anyone)".</p>
-        <button type="button" onclick="loadCatalogFromGAS()" class="mt-4 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Muat Ulang dari Drive</span>
-        </button>
-      </div>
-    `;
-    lucide.createIcons();
-    return;
-  }
+  // Render kartu produk bergaya Cititex (335/440 aspect, badge, spec chips, tanpa simulasi warna)
+  container.innerHTML = filtered.map(item => {
+    const badgeHtml = item.badge
+      ? `<div class="absolute top-2.5 left-2.5 z-10 rounded-sm px-2 py-0.5 text-[10px] xl:text-[12px] font-bold uppercase bg-[#e23434] text-white shadow-xs">${item.badge}</div>`
+      : '';
 
-  const items = category === "all"
-    ? liveCatalogProducts
-    : liveCatalogProducts.filter(p => p.category === category);
+    const specsHtml = (item.specs || []).map(sp =>
+      `<div class="px-1.5 py-0.5 bg-[#F4F5F5] rounded-sm text-[#64686D] text-[10px] xl:text-[12px] whitespace-nowrap">${sp}</div>`
+    ).join('');
 
-  if (!items || items.length === 0) {
-    grid.innerHTML = `
-      <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-slate-200">
-        <p class="text-sm font-extrabold text-slate-800">Belum Ada Foto Produk di Katalog Google Drive</p>
-        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Unggah foto kaos ke subfolder <strong>satuan</strong>, <strong>komunitas</strong>, atau <strong>longsleeve</strong> di folder Google Drive <strong>KaosCraft_DB/Katalog_Produk</strong> untuk menampilkannya secara otomatis di sini.</p>
-        <button type="button" onclick="loadCatalogFromGAS()" class="mt-4 inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl transition">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Cek Ulang Folder Drive</span>
-        </button>
-      </div>
-    `;
-    lucide.createIcons();
-    return;
-  }
-
-  const quickSwatches = TSHIRT_COLORS.slice(0, 6);
-
-  grid.innerHTML = items.map(item => {
-    const chosen = catalogCardColorSelection[item.id] || {
-      name: item.defaultColor || "Hitam Jet Black",
-      hex: item.defaultColorHex || "#18181B"
-    };
-    const sleeveTag = item.sleeve === "long" ? "Lengan Panjang" : "Lengan Pendek";
-    const displayPrice = formatCatalogPriceDisplay(item.price);
-    const fileIdAttr = item.fileId || "";
-
-    const swatchDotsHtml = quickSwatches.map(sw => {
-      const isSelected = sw.name === chosen.name;
-      return `
-        <button
-          type="button"
-          onclick="selectCatalogCardColor('${item.id}', '${sw.name}', '${sw.hex}', event)"
-          data-swatch-name="${sw.name}"
-          title="${sw.name}"
-          aria-label="Warna ${sw.name}"
-          class="card-swatch-${item.id} cititex-swatch-dot w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full shrink-0 ${
-            isSelected ? "ring-2 ring-offset-1 ring-slate-900 scale-110" : "opacity-85 hover:opacity-100"
-          }"
-          style="background-color:${sw.hex}; border: 1px solid ${sw.border};">
-        </button>
-      `;
-    }).join("");
+    const safeName = item.name.replace(/'/g, "\\'");
 
     return `
-      <article class="cititex-product-card bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-lg hover:border-slate-300 flex flex-col group">
-        <div class="relative aspect-[4/5] bg-[#F4F5F7] overflow-hidden">
-          <img
-            src="${item.image}"
-            alt="${item.title}"
-            loading="lazy"
-            data-fallback-step="0"
-            onerror="handleCatalogImageFallback(this, '${fileIdAttr}')"
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-
-          <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200/80 text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1 rounded-full max-w-[calc(100%-1.5rem)] truncate shadow-2xs">
-            ${item.badge}
-          </span>
-
-          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
-            <span class="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-slate-700 border border-slate-200/80 shadow-2xs truncate">
-              <span id="cardColorDot_${item.id}" class="w-2.5 h-2.5 rounded-full shrink-0 border border-slate-300" style="background-color:${chosen.hex};"></span>
-              <span id="cardColorName_${item.id}" class="truncate">${chosen.name}</span>
-            </span>
-            <span class="hidden sm:inline-block bg-slate-900/85 text-white px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap">
-              ${sleeveTag}
-            </span>
-          </div>
+      <article class="product-slide-card flex flex-col gap-3 xl:gap-4 relative bg-white">
+        <div class="w-full rounded-[8px] relative overflow-hidden bg-[#F4F5F5] border border-[#ECEDEE]" style="aspect-ratio: 335/440;">
+          ${badgeHtml}
+          <img src="${item.imageUrl}" alt="${item.name}" loading="lazy"
+            onerror="if(this.src !== '${item.fallbackImageUrl}'){this.src='${item.fallbackImageUrl}';}"
+            class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
         </div>
 
-        <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
-              ${swatchDotsHtml}
-            </div>
+        <div class="flex flex-col gap-2">
+          <div class="flex gap-1 overflow-x-auto scrollbar-hide">${specsHtml}</div>
+          <h3 class="text-[13px] xl:text-[16px] text-[#2F3133] leading-snug font-medium line-clamp-1">${item.name}</h3>
+          <p class="text-[11px] xl:text-[13px] text-[#64686D] leading-4 xl:leading-5 line-clamp-2">${item.description}</p>
+          <div class="text-[14px] xl:text-[16px] font-bold text-[#2F3133]">Rp ${Number(item.price).toLocaleString('id-ID')}</div>
 
-            <div>
-              <h3 class="font-extrabold text-slate-900 text-xs sm:text-base leading-snug line-clamp-1">${item.title}</h3>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">${item.description}</p>
-            </div>
-          </div>
-
-          <div class="pt-2.5 border-t border-slate-100 space-y-2.5">
-            <div class="flex items-baseline justify-between gap-2">
-              <div>
-                <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Mulai Dari</p>
-                <p class="text-xs sm:text-sm lg:text-base font-extrabold text-slate-900">${displayPrice}<span class="text-[10px] font-medium text-slate-400"> /pcs</span></p>
-              </div>
-              <span class="text-[10px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md border border-brand-200">
-                Min. 1 Pcs
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onclick="selectCatalogDirectOrder('${item.id}')"
-              class="w-full inline-flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-[11px] sm:text-xs px-3 py-2.5 rounded-xl transition-all whitespace-nowrap">
-              <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Pesan Langsung</span>
+          <div class="grid grid-cols-2 gap-1.5 pt-1">
+            <button type="button" onclick="openStudioModal('${safeName}')"
+              class="py-2 px-2 rounded-full bg-[#2F3133] hover:bg-black text-white text-[11px] xl:text-xs font-semibold text-center transition cursor-pointer">
+              Desain Sendiri
+            </button>
+            <button type="button" onclick='selectProductForOrder(${JSON.stringify({ name: item.name, price: item.price })})'
+              class="py-2 px-2 rounded-full border border-[#2F3133] text-[#2F3133] hover:bg-[#F4F5F5] text-[11px] xl:text-xs font-semibold text-center transition cursor-pointer">
+              Pesan Kaus
             </button>
           </div>
         </div>
       </article>
     `;
-  }).join("");
-
-  lucide.createIcons();
+  }).join('');
 }
 
-function selectCatalogDirectOrder(productId) {
-  const product = liveCatalogProducts.find(p => p.id === productId);
-  if (!product) return;
-
-  const chosen = catalogCardColorSelection[productId] || {
-    name: product.defaultColor,
-    hex: product.defaultColorHex
-  };
-
-  selectColor(chosen.name, chosen.hex);
-  setStudioSleeve(product.sleeve || "short");
-
-  const notesEl = document.getElementById("designNotes");
-  if (notesEl && product.specNote && !notesEl.value.includes(product.specNote)) {
-    notesEl.value = product.specNote;
-  }
-
-  openOrderFormPage(true);
+function renderFabricColors() {
+  const grid = document.getElementById('fabricColorGrid');
+  if (!grid) return;
+  grid.innerHTML = APP_CONFIG.FABRIC_COLORS.map(c => `
+    <div onclick="chooseFabricColor('${c.name}')" class="w-40 md:w-52 xl:w-64 shrink-0 flex flex-col gap-2.5 cursor-pointer group">
+      <div class="w-full aspect-[3/4] rounded-[8px] border border-[#E6E6E6] relative overflow-hidden flex items-end p-4 transition-transform duration-300 group-hover:-translate-y-1"
+        style="background-color: ${c.hex};">
+        <span class="px-2.5 py-1 rounded-md bg-white/90 backdrop-blur-xs text-[#2F3133] text-xs font-bold shadow-xs">${c.name}</span>
+      </div>
+      <div class="text-xs text-[#64686D]">${c.desc}</div>
+    </div>
+  `).join('');
 }
 
-// =========================================================
-// ROUTING 3 HALAMAN TERPISAH
-// =========================================================
-function setupRouting() {
-  const hash = window.location.hash;
-  if (hash === "#design") {
-    openDesignStudioPage(null, false);
-  } else if (hash === "#order") {
-    openOrderFormPage(false);
-  }
-
-  window.addEventListener("hashchange", () => {
-    const h = window.location.hash;
-    if (h === "#design") {
-      if (state.currentView !== "design") openDesignStudioPage(null, false);
-    } else if (h === "#order") {
-      if (state.currentView !== "order") openOrderFormPage(false);
-    } else {
-      if (state.currentView !== "storefront") {
-        const targetId = h ? h.substring(1) : null;
-        openStorefrontPage(targetId, false);
+function chooseFabricColor(colorName) {
+  navigateTo('order');
+  const select = document.getElementById('orderShirtColor');
+  if (select) {
+    for (const opt of select.options) {
+      if (opt.value.toLowerCase().includes(colorName.toLowerCase())) {
+        select.value = opt.value;
+        break;
       }
     }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (typeof closeStudioDrawer === "function") closeStudioDrawer();
-      closeSizeChartModal();
-      closeTutorialModal();
-    }
-  });
-}
-
-function setGlobalChromeVisibility(isVisible) {
-  document.getElementById("globalTopPromoBar").classList.toggle("hidden", !isVisible);
-  document.getElementById("globalMainHeader").classList.toggle("hidden", !isVisible);
-  document.getElementById("globalMainFooter").classList.toggle("hidden", !isVisible);
-}
-
-function openStorefrontPage(targetSectionId = null, pushHash = true) {
-  hideMobileMenu();
-  if (typeof closeStudioDrawer === "function") closeStudioDrawer();
-  state.currentView = "storefront";
-
-  setGlobalChromeVisibility(true);
-  document.getElementById("designStudioView").classList.add("hidden");
-  document.getElementById("orderPageView").classList.add("hidden");
-  document.getElementById("storefrontView").classList.remove("hidden");
-
-  if (pushHash) {
-    const newUrl = targetSectionId ? `#${targetSectionId}` : window.location.pathname + window.location.search;
-    history.pushState(null, "", newUrl);
   }
+  recalculateOrder();
+}
 
-  if (targetSectionId) {
-    const targetEl = document.getElementById(targetSectionId);
-    if (targetEl) {
-      setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth" }), 50);
-      return;
-    }
+/* Onboarding / Panduan Awal yang Bisa Dilewati */
+function openOnboarding() {
+  document.getElementById('onboardingModal').classList.remove('hidden');
+}
+
+function closeOnboarding(remember) {
+  document.getElementById('onboardingModal').classList.add('hidden');
+  if (remember) {
+    localStorage.setItem(APP_CONFIG.ONBOARDING_KEY, '1');
   }
-  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function openDesignStudioPage(options = null, pushHash = true) {
-  hideMobileMenu();
-  state.currentView = "design";
+window.addEventListener('DOMContentLoaded', () => {
+  renderFabricColors();
+  recalculateOrder();
+  fetchSyncedStoreData(false);
 
-  setGlobalChromeVisibility(false);
-  document.getElementById("storefrontView").classList.add("hidden");
-  document.getElementById("orderPageView").classList.add("hidden");
-  document.getElementById("designStudioView").classList.remove("hidden");
+  // Auto-slide banner tiap 6 detik
+  setInterval(nextHeroSlide, 6000);
 
-  if (options && options.product) {
-    const p = options.product;
-    selectColor(p.defaultColor, p.defaultColorHex);
-    setStudioSleeve(p.sleeve || "short");
-    const notesEl = document.getElementById("designNotes");
-    if (p.specNote && !notesEl.value.includes(p.specNote)) {
-      notesEl.value = p.specNote;
-    }
+  // Tampilkan panduan awal hanya pada kunjungan pertama
+  if (!localStorage.getItem(APP_CONFIG.ONBOARDING_KEY)) {
+    openOnboarding();
   }
-
-  if (pushHash) {
-    history.pushState(null, "", "#design");
-  }
-
-  updateStudioStatusUI();
-  renderTshirtCanvas(true);
-  lucide.createIcons();
-}
-
-function openOrderFormPage(pushHash = true) {
-  hideMobileMenu();
-  if (typeof closeStudioDrawer === "function") closeStudioDrawer();
-  state.currentView = "order";
-
-  setGlobalChromeVisibility(true);
-  document.getElementById("storefrontView").classList.add("hidden");
-  document.getElementById("designStudioView").classList.add("hidden");
-  document.getElementById("orderPageView").classList.remove("hidden");
-
-  if (!document.getElementById("orderSuccessView").classList.contains("hidden")) {
-    resetOrderPage(false);
-  }
-
-  updateOrderSummaryCardMode();
-
-  if (pushHash) {
-    history.pushState(null, "", "#order");
-  }
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  lucide.createIcons();
-}
-
-// =========================================================
-// MODAL PANDUAN UKURAN & MODAL BANTUAN
-// =========================================================
-function openSizeChartModal() {
-  document.getElementById("sizeChartModal").classList.remove("hidden");
-  document.body.classList.add("overflow-hidden");
-  lucide.createIcons();
-}
-
-function closeSizeChartModal() {
-  document.getElementById("sizeChartModal").classList.add("hidden");
-  document.body.classList.remove("overflow-hidden");
-}
-
-function openTutorialModal() {
-  hideMobileMenu();
-  const miniBadge = document.getElementById("helpMiniPopupBadge");
-  if (miniBadge) miniBadge.classList.add("hidden");
-
-  state.tutorialStep = 0;
-  renderTutorialStep();
-  document.getElementById("tutorialModal").classList.remove("hidden");
-  document.body.classList.add("overflow-hidden");
-}
-
-function closeTutorialModal() {
-  document.getElementById("tutorialModal").classList.add("hidden");
-  document.body.classList.remove("overflow-hidden");
-}
-
-function changeTutorialStep(delta) {
-  const nextStep = state.tutorialStep + delta;
-  if (nextStep < 0) return;
-  if (nextStep >= TUTORIAL_STEPS.length) {
-    closeTutorialModal();
-    return;
-  }
-  state.tutorialStep = nextStep;
-  renderTutorialStep();
-}
-
-function renderTutorialStep() {
-  const step = TUTORIAL_STEPS[state.tutorialStep];
-  const total = TUTORIAL_STEPS.length;
-
-  document.getElementById("tutorialProgressBars").innerHTML = TUTORIAL_STEPS.map((_, idx) => `
-    <div class="h-1.5 flex-1 rounded-full transition-all duration-300 ${idx <= state.tutorialStep ? "bg-brand-600" : "bg-slate-200"}"></div>
-  `).join("");
-
-  document.getElementById("tutorialStepBody").innerHTML = `
-    <div class="w-16 h-16 rounded-2xl bg-brand-50 border border-brand-200 text-brand-600 flex items-center justify-center shadow-sm">
-      <i data-lucide="${step.icon}" class="w-8 h-8"></i>
-    </div>
-    <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
-      ${step.badge}
-    </span>
-    <h4 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${step.title}</h4>
-    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${step.desc}</p>
-  `;
-
-  document.getElementById("tutorialStepCounter").textContent = `${state.tutorialStep + 1} / ${total}`;
-  document.getElementById("tutorialPrevBtn").disabled = state.tutorialStep === 0;
-  document.getElementById("tutorialNextLabel").textContent = state.tutorialStep === total - 1 ? "Selesai" : "Lanjut";
-
-  lucide.createIcons();
-}
+});
